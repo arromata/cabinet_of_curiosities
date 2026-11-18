@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>好奇心の標本箱</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@700&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="bar">
+  <div class="wrap">
+    <a class="back" href="index.html">← <b>好奇心の標本箱</b></a>
+    <div class="actions"><a id="full" href="#" target="_blank" rel="noopener">全画面で開く ↗</a></div>
+  </div>
+</div>
+
+<div class="stage"><iframe id="frame" title="作品" allow="fullscreen" allowfullscreen></iframe></div>
+
+<main class="wrap">
+  <div class="about-work" id="about"></div>
+  <nav class="nav-works" id="nav"></nav>
+</main>
+
+<script src="works.js"></script>
+<script>
+const works = [...(window.WORKS||[])];
+works.forEach((w,i)=>w.no = String(i+1).padStart(3,"0"));
+const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
+const id = decodeURIComponent(location.hash.slice(1)) || new URLSearchParams(location.search).get("id");
+addEventListener("hashchange",()=>location.reload());
+const i = Math.max(0, works.findIndex(w=>w.id===id));
+const w = works[i];
+
+if(!w){ location.href = "index.html"; }
+else{
+  const src = `works/${w.id}/index.html`;
+  document.title = `${w.title} ─ 好奇心の標本箱`;
+  document.getElementById("frame").src = src;
+  document.getElementById("full").href = src;
+  document.getElementById("about").innerHTML = `
+    <div>
+      <div class="eyebrow">No.${w.no} ・ ${esc(w.verb)} ・ ${w.date.replace("-",".")}</div>
+      <h1>${esc(w.title)}</h1>
+      <p class="lead">${esc(w.catch)}</p>
+      <div class="tags">${(w.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>
+    </div>
+    <div>
+      ${w.howto?`<section><h3>遊び方</h3><p class="txt">${esc(w.howto)}</p></section>`:""}
+      ${w.note?`<section><h3>つくったきっかけ</h3><p class="txt">${esc(w.note)}</p></section>`:""}
+    </div>`;
+  const prev = works[i-1], next = works[i+1];
+  document.getElementById("nav").innerHTML =
+    `<span>${prev?`<a href="work.html#${prev.id}">← 前の標本<b>${esc(prev.title)}</b></a>`:""}</span>
+     <span style="text-align:right">${next?`<a href="work.html#${next.id}">次の標本 →<b>${esc(next.title)}</b></a>`:""}</span>`;
+}
+</script>
+</body>
+</html>

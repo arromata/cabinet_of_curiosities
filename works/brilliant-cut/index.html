@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ブリリアントカット 光のシミュレーション</title>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#EDEBF2;--mute:#8E8AA0;--line:rgba(255,255,255,.12);--card:rgba(22,22,30,.72);--acc:#9FD6FF}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden;background:#07080C;color:var(--ink);
+    font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",system-ui,sans-serif}
+  #stage{position:fixed;inset:0;background:radial-gradient(90% 80% at 50% 40%,#1A1C26 0%,#0B0C12 60%,#050609 100%)}
+  canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+  .mono{font-family:"JetBrains Mono",ui-monospace,monospace;letter-spacing:.05em}
+  #top{position:fixed;left:22px;top:20px;right:22px;display:flex;justify-content:space-between;gap:16px;pointer-events:none}
+  h1{font-size:20px;font-weight:800;letter-spacing:.02em}
+  h1 small{display:block;font-size:10px;color:var(--mute);font-weight:500;margin-top:5px}
+  #stat{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;min-width:190px;backdrop-filter:blur(8px)}
+  #stat .k{font-size:10px;color:var(--mute)}
+  #stat .v{font-size:28px;font-weight:700;margin-top:2px}
+  #stat .bar{height:5px;border-radius:5px;background:rgba(255,255,255,.1);margin-top:8px;overflow:hidden}
+  #stat .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#FF8A7A,#FFD27A,#9FFFC8,#9FD6FF);transition:width .25s}
+  #stat .sub{font-size:10px;color:var(--mute);margin-top:6px;line-height:1.5}
+  #stat .desc{margin-top:10px;padding-top:9px;border-top:1px solid var(--line);font-size:11px;line-height:1.7;color:var(--ink);max-width:260px}
+  #stat .desc b{display:block;font-size:12px;color:var(--acc);margin-bottom:2px}
+  #note{position:fixed;left:22px;bottom:118px;max-width:360px;font-size:12px;line-height:1.75;color:#C9C6D6;pointer-events:none;
+    background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;opacity:0;transition:opacity .3s}
+  #note.on{opacity:1}
+  #note b{color:#fff}
+  #panel{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 16px;
+    background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px 14px;backdrop-filter:blur(10px);max-width:calc(100vw - 20px)}
+  .seg{display:flex;background:rgba(255,255,255,.06);border-radius:11px;padding:3px}
+  .seg button,.btn{font:inherit;font-size:12px;font-weight:800;color:var(--mute);background:transparent;border:0;border-radius:9px;padding:8px 12px;cursor:pointer;white-space:nowrap}
+  .seg button.on{background:#EDEBF2;color:#111}
+  .btn{background:rgba(255,255,255,.06);color:var(--ink)}
+  .btn.on{background:rgba(159,214,255,.18);color:var(--acc)}
+  .ctl{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--mute);white-space:nowrap}
+  .ctl output{color:var(--ink);font-size:12px;min-width:52px}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:130px;height:4px;border-radius:4px;background:rgba(255,255,255,.15);outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(159,214,255,.25);cursor:pointer}
+  input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:#fff}
+  .go{text-decoration:none;background:var(--acc)!important;color:#fff!important} body:not(.light) .go{color:#111!important}
+  .ideal{font-size:10px;color:var(--acc);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+  body.light{--ink:#2B2620;--mute:#8A7F72;--line:rgba(60,45,30,.14);--card:rgba(255,251,245,.78);--acc:#B07A3C}
+  body.light #stage{background:#EDE6DB}
+  body.light .seg{background:rgba(60,45,30,.07)} body.light .seg button.on{background:#2B2620;color:#fff}
+  body.light .btn{background:rgba(60,45,30,.07)} body.light .btn.on{background:rgba(176,122,60,.16)}
+  body.light input[type=range]{background:rgba(60,45,30,.18)} body.light #note{color:#5A5046} body.light #note b{color:#2B2620}
+  body.light input[type=range]::-webkit-slider-thumb{background:#2B2620;box-shadow:0 0 0 4px rgba(176,122,60,.25)}
+  #top>div:first-child{pointer-events:auto}
+  #pick{margin-top:14px;display:flex;flex-direction:column;gap:8px;max-width:min(560px,calc(100vw - 260px))}
+  #pick .row{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{white-space:nowrap;flex:none;font:inherit;font-size:12px;font-weight:800;border:1px solid var(--line);background:var(--card);color:var(--mute);border-radius:999px;padding:6px 11px;cursor:pointer;display:flex;align-items:center;gap:6px;backdrop-filter:blur(6px)}
+  .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)} body:not(.light) .chip.on{color:#111}
+  .chip i{width:10px;height:10px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
+  @media (max-width:720px){ #pick{max-width:none} #pick .row{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px} #top{flex-direction:column} #stat{position:fixed;right:12px;bottom:215px;top:auto;min-width:120px;padding:8px 10px} #stat .k,#stat .sub,#stat .desc span{display:none} #stat .desc{margin-top:6px;padding-top:6px} #stat .desc b{font-size:11px;margin:0} #note{bottom:200px;left:12px;right:12px;max-width:none} #stat{min-width:150px} #stat .v{font-size:22px} h1{font-size:16px} }
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+ "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+</head>
+<body class="light">
+<div id="stage"></div>
+<div id="top">
+  <div><h1>宝石 光のシミュレーション<small class="mono" id="sub"></small></h1>
+    <div id="pick"><div class="row" id="stones"></div><div class="row" id="cuts"></div></div></div>
+  <div id="stat">
+    <div class="k">光の戻り率（上から入った光が表面に戻る割合）</div>
+    <div class="v mono" id="rate">--%</div>
+    <div class="bar"><i id="rateBar"></i></div>
+    <div class="sub" id="rateSub"></div>
+    <div class="desc"><b id="stTag"></b><span id="stDesc"></span></div>
+  </div>
+</div>
+<div id="note">上から入った光は、底（パビリオン）の面で<b>全反射</b>して上へ戻ってきます。これが輝きの正体です。<br>パビリオン角度を<b>深く</b>しても<b>浅く</b>しても、光が底から逃げてしまいます（赤い点）。</div>
+<div id="panel">
+  <div class="seg"><button id="mSpark" class="on">きらめき</button><button id="mRay">光の道筋</button></div>
+  <div class="ctl">パビリオン角度<input id="pav" type="range" min="34" max="48" step="0.25" value="40.75"><output id="pavO" class="mono">40.75°</output><span class="ideal" id="ideal">理想値</span></div>
+  <div class="ctl">虹色の強調<input id="disp" type="range" min="1" max="6" step="0.5" value="2.5"><output id="dispO" class="mono">×2.5</output></div>
+  <div class="seg"><button id="thD">黒</button><button id="thL" class="on">ベージュ</button></div>
+  <button class="btn on" id="caus">まわりの反射</button>
+  <div class="seg" id="motion" title="おまかせ：上・横・斜めからランダムに眺める"><button data-m="stop">止める</button><button data-m="spin" class="on">回転</button><button data-m="auto">おまかせ</button></div>
+  <a class="btn go" href="tray.html">宝石トレーへ →</a>
+  <a class="btn go" href="size.html">サイズ感へ →</a>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+/* ---------- renderer ---------- */
+const stage = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+stage.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(32, 1, 0.01, 50);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.enablePan = false; controls.minDistance = 1.2; controls.maxDistance = 3.6;
+controls.target.set(0, -0.05, 0);
+camera.position.set(0, 1.45, 2.15);
+
+const gem = new THREE.Group(); scene.add(gem);
+
+/* ---------- gem geometry: a stone is the intersection of its facet planes (just like real cutting) ---------- */
+const D2R = Math.PI / 180, GH = 0.01;
+/* outlines: dense convex polygons in the x-z plane */
+const polyCircle = (a, b, n = 256) => Array.from({ length: n }, (_, i) => { const t = i / n * Math.PI * 2; return [a * Math.cos(t), b * Math.sin(t)]; });
+const polySuper = (a, b, e, n = 256) => Array.from({ length: n }, (_, i) => { const t = i / n * Math.PI * 2, c = Math.cos(t), s = Math.sin(t);
+  return [a * Math.sign(c) * Math.abs(c) ** (2 / e), b * Math.sign(s) * Math.abs(s) ** (2 / e)]; });
+function hull(pts) { // monotone chain, CCW
+  pts = pts.slice().sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+  const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lo = [], up = [];
+  for (const p of pts) { while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+  for (const p of pts.slice().reverse()) { while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
+  return lo.slice(0, -1).concat(up.slice(0, -1));
+}
+function centerPoly(P) { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const [x, z] of P) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+  const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2; return P.map(([x, z]) => [x - cx, z - cz]); }
+const OUTLINES = {
+  round: () => polyCircle(0.5, 0.5),
+  princess: () => { const a = 0.45, c = 0.03; return [[a, -a + c], [a, a - c], [a - c, a], [-a + c, a], [-a, a - c], [-a, -a + c], [-a + c, -a], [a - c, -a]]; },
+  cushion: () => polySuper(0.49, 0.47, 3.2),
+  oval: () => polyCircle(0.62, 0.43),
+  marquise: () => { const L = 0.72, W = 0.36, R = (L * L + W * W) / (2 * W), c = R - W, P = [];
+    for (let i = 0; i <= 200; i++) { const t = -Math.asin(L / R) + i / 200 * 2 * Math.asin(L / R); P.push([R * Math.sin(t), -c + R * Math.cos(t)]); P.push([R * Math.sin(t), c - R * Math.cos(t)]); }
+    return hull(P); },
+  pear: () => { const P = polyCircle(0.41, 0.41).map(([x, z]) => [x - 0.16, z]); P.push([0.74, 0]);
+    for (let i = 0; i <= 60; i++) { const t = i / 60; P.push([0.74 - t * 0.6, 0.41 * Math.sin(t * Math.PI / 2) * 0.98 * (0.55 + 0.45 * t)], [0.74 - t * 0.6, -0.41 * Math.sin(t * Math.PI / 2) * 0.98 * (0.55 + 0.45 * t)]); }
+    return centerPoly(hull(P)); },
+  emerald: () => { const a = 0.6, b = 0.43, c = 0.12; return [[a, -b + c], [a, b - c], [a - c, b], [-a + c, b], [-a, b - c], [-a, -b + c], [-a + c, -b], [a - c, -b]]; },
+};
+/* cast a ray from the centre at azimuth phi → boundary point + outward normal */
+function onOutline(P, phi) {
+  const dx = Math.cos(phi), dz = Math.sin(phi); let best = 1e9, nx = 0, nz = 0;
+  for (let i = 0; i < P.length; i++) {
+    const a = P[i], b = P[(i + 1) % P.length], ex = b[0] - a[0], ez = b[1] - a[1];
+    const den = dx * ez - dz * ex; if (Math.abs(den) < 1e-12) continue;
+    const t = (a[0] * ez - a[1] * ex) / den, u = (a[0] * dz - a[1] * dx) / den;
+    if (t > 0 && u >= -1e-9 && u <= 1 + 1e-9 && t < best) { best = t; nx = ez; nz = -ex; }
+  }
+  const l = Math.hypot(nx, nz); nx /= l; nz /= l; if (nx * dx + nz * dz < 0) { nx = -nx; nz = -nz; }
+  return { x: dx * best, z: dz * best, nx, nz };
+}
+const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+function plane(n, p) { n.normalize(); return { n, d: n.dot(p) }; }
+const up = (o, a) => V3(o.nx * Math.sin(a * D2R), Math.cos(a * D2R), o.nz * Math.sin(a * D2R));
+const dn = (o, a) => V3(o.nx * Math.sin(a * D2R), -Math.cos(a * D2R), o.nz * Math.sin(a * D2R));
+
+/* faceting-machine style: index (azimuth) + angle, the facet just touches the girdle outline */
+function support(P, phi) { const ux = Math.cos(phi), uz = Math.sin(phi); let h = -1e9; for (const [x, z] of P) h = Math.max(h, x * ux + z * uz); return { nx: ux, nz: uz, h }; }
+const angFor = (a0, h) => Math.atan(0.5 * Math.tan(a0 * D2R) / h) / D2R;   // keep facets meeting at the same table / culet
+function brilliantPlanes(P, pav) {
+  const pl = [], rc = 0.57, yt = GH + 0.5 * (1 - rc) * Math.tan(34.5 * D2R);
+  const at = (o, a, y) => V3(o.nx * o.h * a, y, o.nz * o.h * a);
+  pl.push(plane(V3(0, 1, 0), V3(0, yt, 0)));
+  for (let i = 0; i < 8; i++) {
+    const o = support(P, i * 45 * D2R);
+    pl.push(plane(up(o, angFor(34.5, o.h)), at(o, 1, GH)));                       // bezel
+    pl.push(plane(dn(o, angFor(pav, o.h)), at(o, 1, -GH)));                       // pavilion main
+    const m = support(P, (i + 0.5) * 45 * D2R);
+    pl.push(plane(up(m, angFor(21, m.h)), at(m, rc * Math.cos(22.5 * D2R), yt))); // star
+    for (const sg of [-1, 1]) {
+      const g = support(P, ((i + 0.5) * 45 + sg * 11.25) * D2R);
+      pl.push(plane(up(g, angFor(42, g.h)), at(g, 1, GH)));                       // upper girdle
+      pl.push(plane(dn(g, angFor(pav + 1.6, g.h)), at(g, 1, -GH)));              // lower girdle
+    }
+  }
+  for (let j = 0; j < 48; j++) { const o = support(P, j * 7.5 * D2R); pl.push(plane(V3(o.nx, 0, o.nz), at(o, 1, 0))); }
+  return pl;
+}
+function stepPlanes(P, pav) {
+  const pl = [], crown = [[0, 46], [0.065, 34], [0.13, 22]], tableIn = 0.2;
+  const pavS = [[0, pav + 16], [0.075, pav + 7], [0.16, pav]];
+  const ys = [GH]; for (let k = 1; k < crown.length; k++) ys.push(ys[k - 1] + (crown[k][0] - crown[k - 1][0]) * Math.tan(crown[k - 1][1] * D2R));
+  const yt = ys[ys.length - 1] + (tableIn - crown[crown.length - 1][0]) * Math.tan(crown[crown.length - 1][1] * D2R);
+  const yp = [-GH]; for (let k = 1; k < pavS.length; k++) yp.push(yp[k - 1] - (pavS[k][0] - pavS[k - 1][0]) * Math.tan(pavS[k - 1][1] * D2R));
+  pl.push(plane(V3(0, 1, 0), V3(0, yt, 0)));
+  for (let i = 0; i < P.length; i++) {
+    const a = P[i], b = P[(i + 1) % P.length]; let nx = b[1] - a[1], nz = -(b[0] - a[0]); const l = Math.hypot(nx, nz); nx /= l; nz /= l;
+    if (nx * (a[0] + b[0]) + nz * (a[1] + b[1]) < 0) { nx = -nx; nz = -nz; }
+    const h = nx * a[0] + nz * a[1], o = { nx, nz };
+    pl.push(plane(V3(nx, 0, nz), V3(nx * h, 0, nz * h)));
+    crown.forEach(([s, ang], k) => pl.push(plane(up(o, ang), V3(nx * (h - s), ys[k], nz * (h - s)))));
+    pavS.forEach(([s, ang], k) => pl.push(plane(dn(o, ang), V3(nx * (h - s), yp[k], nz * (h - s)))));
+  }
+  return pl;
+}
+function rosePlanes() {
+  const pl = [], a = 0.5, H = 0.3;
+  const tangent = (th, ph) => { const x = a * Math.sin(th) * Math.cos(ph), y = H * Math.cos(th), z = a * Math.sin(th) * Math.sin(ph);
+    return plane(V3(x / (a * a), y / (H * H), z / (a * a)), V3(x, y + GH, z)); };
+  for (let i = 0; i < 6; i++) pl.push(tangent(26 * D2R, i * 60 * D2R));
+  for (let i = 0; i < 12; i++) pl.push(tangent(58 * D2R, (i * 30 + 15) * D2R));
+  for (let i = 0; i < 12; i++) pl.push(tangent(82 * D2R, i * 30 * D2R));
+  pl.push(plane(V3(0, -1, 0), V3(0, -GH, 0)));
+  for (let j = 0; j < 32; j++) { const t = j * 11.25 * D2R; pl.push(plane(V3(Math.cos(t), 0, Math.sin(t)), V3(0.5 * Math.cos(t), 0, 0.5 * Math.sin(t)))); }
+  return pl;
+}
+/* clip a big box by every plane → convex polyhedron */
+function solid(planesIn) {
+  const B = 3; const c = [[-B,-B,-B],[B,-B,-B],[B,B,-B],[-B,B,-B],[-B,-B,B],[B,-B,B],[B,B,B],[-B,B,B]].map(p => V3(...p));
+  let faces = [[0,3,2,1],[4,5,6,7],[0,1,5,4],[2,3,7,6],[1,2,6,5],[0,4,7,3]].map(f => ({ pi: -1, pts: f.map(i => c[i].clone()) }));
+  const planes = [];
+  for (const p of planesIn) if (!planes.some(q => q.n.dot(p.n) > 0.999999 && Math.abs(q.d - p.d) < 1e-6)) planes.push(p);
+  planes.forEach(({ n, d }, k) => {
+    const nf = [], cap = [];
+    for (const f of faces) {
+      const out = [], P = f.pts;
+      for (let i = 0; i < P.length; i++) {
+        const A = P[i], Bp = P[(i + 1) % P.length], da = n.dot(A) - d, db = n.dot(Bp) - d;
+        if (da <= 1e-9) out.push(A);
+        if (Math.abs(da) <= 1e-9) cap.push(A);
+        if ((da < -1e-9 && db > 1e-9) || (da > 1e-9 && db < -1e-9)) { const q = A.clone().lerp(Bp, da / (da - db)); out.push(q); cap.push(q); }
+      }
+      if (out.length >= 3) nf.push({ pi: f.pi, pts: out });
+    }
+    const uniq = []; for (const q of cap) if (!uniq.some(u => u.distanceToSquared(q) < 1e-14)) uniq.push(q);
+    if (uniq.length >= 3) {
+      const cen = uniq.reduce((s, q) => s.add(q), V3(0, 0, 0)).divideScalar(uniq.length);
+      const u = (Math.abs(n.y) < 0.9 ? V3(0, 1, 0) : V3(1, 0, 0)).cross(n).normalize(), v = n.clone().cross(u);
+      uniq.sort((p, q) => Math.atan2(p.clone().sub(cen).dot(v), p.clone().sub(cen).dot(u)) - Math.atan2(q.clone().sub(cen).dot(v), q.clone().sub(cen).dot(u)));
+      nf.push({ pi: k, pts: uniq });
+    }
+    faces = nf;
+  });
+  faces = faces.filter(f => f.pi >= 0 && f.pts.length >= 3);
+  const pos = [], nor = [], used = [];
+  for (const f of faces) {
+    const n = planes[f.pi].n; used.push(planes[f.pi]);
+    for (let i = 1; i < f.pts.length - 1; i++) for (const q of [f.pts[0], f.pts[i], f.pts[i + 1]]) { pos.push(q.x, q.y, q.z); nor.push(n.x, n.y, n.z); }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  geo.computeBoundingBox();
+  return { geo, planes: used };
+}
+const CUTS = {
+  round:    { name: 'ラウンド',     en: 'ROUND BRILLIANT', make: pav => brilliantPlanes(OUTLINES.round(), pav) },
+  princess: { name: 'プリンセス',   en: 'PRINCESS',        make: pav => brilliantPlanes(OUTLINES.princess(), pav) },
+  cushion:  { name: 'クッション',   en: 'CUSHION',         make: pav => brilliantPlanes(OUTLINES.cushion(), pav) },
+  oval:     { name: 'オーバル',     en: 'OVAL',            make: pav => brilliantPlanes(OUTLINES.oval(), pav) },
+  marquise: { name: 'マーキース',   en: 'MARQUISE',        make: pav => brilliantPlanes(OUTLINES.marquise(), pav) },
+  pear:     { name: 'ペアシェイプ', en: 'PEAR',            make: pav => brilliantPlanes(OUTLINES.pear(), pav) },
+  emerald:  { name: 'エメラルド',   en: 'EMERALD (STEP)',  make: pav => stepPlanes(OUTLINES.emerald(), pav) },
+  rose:     { name: 'ローズ',       en: 'ROSE',            make: () => rosePlanes(), flat: true },
+};
+let cutKey = 'round';
+function buildCut(pavDeg) {
+  const s = solid(CUTS[cutKey].make(pavDeg)), bb = s.geo.boundingBox;
+  return { geo: s.geo, planes: s.planes, yTop: bb.max.y, yBot: bb.min.y, rx: Math.max(-bb.min.x, bb.max.x), rz: Math.max(-bb.min.z, bb.max.z) };
+}
+const STONES = {
+  diamond:  { name: 'ダイヤモンド',     ior: [2.407, 2.417, 2.451], ab: [0, 0, 0],          dot: '#F4F7FB', tag: '最も硬い宝石', desc: '地球上で最も硬い天然鉱物（硬度10）。屈折率が高く、白い輝きと虹色の輝き（ファイア）のバランスが抜群。' },
+  pink:     { name: 'ピンクダイヤ',     ior: [2.407, 2.417, 2.451], ab: [0.12, 1.25, 0.6],  dot: '#F3A9C4', tag: '希少な天然の色', desc: '色の正体は、地中の強い圧力で生じた結晶のわずかなゆがみとされる。輝き方はダイヤと同じで、ダイヤの中でも特に希少。' },
+  moiss:    { name: 'モアッサナイト',   ior: [2.62, 2.65, 2.72],    ab: [0.03, 0.0, 0.07],  dot: '#E9F4EE', tag: '虹色の強さNo.1', desc: '隕石から発見された鉱物（炭化ケイ素）。光を虹色に分ける力はダイヤの2倍以上で、角度を変えるたびに強い虹色が走る。' },
+  cz:       { name: 'キュービックジルコニア', ior: [2.135, 2.15, 2.195], ab: [0, 0, 0],     dot: '#F7F7F7', tag: 'カラフルなきらめき', desc: '人工的に作られた結晶。虹色に分ける力はダイヤより大きく、カラフルにきらめく。手に取るとダイヤよりずしりと重い。' },
+  ruby:     { name: 'ルビー',           ior: [1.762, 1.770, 1.780], ab: [0.12, 3.2, 1.9],   dot: '#C8123A', tag: '燃えるような赤', desc: '赤の正体はクロム。クロムは光を受けて赤く光る（蛍光）性質もあり、日の光の下で赤がいっそう鮮やかに。硬さはダイヤに次ぐ9。' },
+  sapphire: { name: 'サファイア',       ior: [1.762, 1.770, 1.780], ab: [2.8, 1.35, 0.12],  dot: '#1F4FB8', tag: '角度で変わる青', desc: 'ルビーと同じ鉱物（コランダム）で、赤以外はすべてサファイア。見る向きで青の色味が変わる「多色性」をもつ。' },
+  emerald:  { name: 'エメラルド',       ior: [1.574, 1.580, 1.588], ab: [2.3, 0.22, 1.5],   dot: '#119A5B', tag: '庭を閉じ込めた石', desc: '内部の小さな内包物は「ジャルダン（庭）」と呼ばれ、個性として愛される。エメラルドカットは、この石を守るために生まれた形。' },
+  aqua:     { name: 'アクアマリン',     ior: [1.571, 1.577, 1.585], ab: [1.2, 0.36, 0.04], dot: '#86C9EC', tag: '海の水の名をもつ石', desc: '名前はラテン語の「海の水」。エメラルドと同じ鉱物（ベリル）の仲間で、内包物が少なく透明度が高い。大粒でも澄んだ水色を保つ。' },
+};
+let stoneKey = 'diamond';
+
+/* ---------- physically-based sparkle shader (analytic ray tracing in a convex polyhedron) ---------- */
+const MAXP = 120;
+const planeU = Array.from({ length: MAXP }, () => new THREE.Vector4());
+const sparkMat = new THREE.ShaderMaterial({
+  uniforms: {
+    planes: { value: planeU }, nPlanes: { value: 0 }, camObj: { value: new THREE.Vector3() },
+    objToWorld: { value: new THREE.Matrix3() }, camDir: { value: new THREE.Vector3(0, 1, 0) },
+    ior: { value: new THREE.Vector3(2.407, 2.417, 2.451) }, uRot: { value: 0 }, uL: { value: new THREE.Vector3(0.35, 1, 0.55).normalize() }, uTheme: { value: 1 }, absorb: { value: new THREE.Vector3() },
+  },
+  vertexShader: `
+    varying vec3 vPos; varying vec3 vN;
+    void main(){ vPos = position; vN = normal; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+  fragmentShader: `
+    #define MAXP ${MAXP}
+    #define BOUNCES 9
+    uniform vec4 planes[MAXP]; uniform int nPlanes; uniform vec3 camObj; uniform mat3 objToWorld;
+    uniform vec3 camDir; uniform vec3 ior; uniform float uRot; uniform vec3 uL; uniform float uTheme; uniform vec3 absorb;
+    varying vec3 vPos; varying vec3 vN;
+
+    vec3 env(vec3 dObj){
+      vec3 d = normalize(objToWorld * dObj);
+      vec3 c = mix(mix(vec3(0.010,0.011,0.018), vec3(0.05,0.055,0.07), smoothstep(-0.6,1.0,d.y)),
+                   mix(vec3(0.20,0.18,0.15), vec3(0.48,0.45,0.40), smoothstep(-0.6,1.0,d.y)), uTheme);
+      c += mix(vec3(0.30,0.32,0.38), vec3(0.22,0.20,0.17), uTheme) * exp(-abs(d.y - 0.05) * 10.0);
+      c += vec3(1.6,1.55,1.5) * smoothstep(0.78, 0.84, d.y);
+      for (int i = 0; i < 14; i++){
+        float fi = float(i);
+        float a = fi * 0.4488 + uRot * (mod(fi,2.0) < 1.0 ? 1.0 : -0.7);
+        float el = 0.12 + 0.62 * fract(fi * 0.6180339);
+        vec3 L = normalize(vec3(cos(a)*cos(el), sin(el), sin(a)*cos(el)));
+        float k = dot(d, L);
+        vec3 tint = mix(vec3(1.0,0.94,0.86), vec3(0.84,0.92,1.0), fract(fi * 0.37));
+        c += tint * (smoothstep(0.9955, 0.9985, k) * 16.0 + smoothstep(0.96, 1.0, k) * 0.35);
+      }
+      c += vec3(1.0,0.97,0.92) * (smoothstep(0.9988, 0.9996, dot(d, uL)) * 60.0 + smoothstep(0.97, 1.0, dot(d, uL)) * 0.8);
+      float head = smoothstep(0.90, 0.965, dot(d, camDir));
+      return c * mix(1.0, mix(0.06, 0.22, uTheme), head);
+    }
+    float exitT(vec3 o, vec3 d, out vec3 n){
+      float tm = 1e9; n = vec3(0.0,1.0,0.0);
+      for (int i = 0; i < MAXP; i++){
+        if (i >= nPlanes) break;
+        vec4 p = planes[i]; float dn = dot(p.xyz, d);
+        if (dn > 1e-5){ float t = (p.w - dot(p.xyz, o)) / dn; if (t < tm){ tm = t; n = p.xyz; } }
+      }
+      return max(tm, 0.0);
+    }
+    float trace(vec3 o, vec3 d, float eta, int ch){
+      float thr = 1.0, acc = 0.0;
+      float r0 = (eta-1.0)/(eta+1.0); r0 *= r0;
+      for (int b = 0; b < BOUNCES; b++){
+        vec3 n; float t = exitT(o, d, n);
+        o += d * t;
+        thr *= exp(-absorb[ch] * t);
+        vec3 rt = refract(d, -n, eta);
+        if (dot(rt, rt) > 1e-6){
+          float cosT = clamp(dot(rt, n), 0.0, 1.0);
+          float F = r0 + (1.0 - r0) * pow(1.0 - cosT, 5.0);
+          acc += thr * (1.0 - F) * env(rt)[ch];
+          thr *= F;
+          if (thr < 0.02) return acc;
+        }
+        d = reflect(d, -n); o -= n * 1e-4;
+      }
+      return acc + thr * env(d)[ch] * 0.3;
+    }
+    void main(){
+      vec3 N = normalize(vN);
+      vec3 I = normalize(vPos - camObj);
+      float cosI = clamp(-dot(I, N), 0.0, 1.0);
+      vec3 col;
+      for (int ch = 0; ch < 3; ch++){
+        float eta = ior[ch];
+        float r0 = (eta-1.0)/(eta+1.0); r0 *= r0;
+        float F = r0 + (1.0 - r0) * pow(1.0 - cosI, 5.0);
+        vec3 din = refract(I, N, 1.0 / eta);
+        col[ch] = F * env(reflect(I, N))[ch] + (1.0 - F) * trace(vPos - N * 1e-4, din, eta, ch);
+      }
+      gl_FragColor = vec4(col, 1.0);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`,
+});
+sparkMat.toneMapped = true;
+
+/* ---------- ray mode materials ---------- */
+const glassMat = new THREE.MeshBasicMaterial({ color: 0x8FB8FF, transparent: true, opacity: 0.07, depthWrite: false, side: THREE.DoubleSide });
+const edgeMat = new THREE.LineBasicMaterial({ color: 0x8CA6D9, transparent: true, opacity: 0.45 });
+const rayMat = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false });
+
+let cut, mesh, edges, rays, leakDots;
+const leakMat = new THREE.MeshBasicMaterial({ color: 0xFF6B5E });
+const leakGeo = new THREE.SphereGeometry(0.012, 12, 8);
+
+/* ---------- CPU ray tracing (same physics) ---------- */
+function refract(d, n, eta) { // n opposes d
+  const c = -n.dot(d), k = 1 - eta * eta * (1 - c * c);
+  if (k < 0) return null;
+  return d.clone().multiplyScalar(eta).addScaledVector(n, eta * c - Math.sqrt(k)).normalize();
+}
+const reflect = (d, n) => d.clone().addScaledVector(n, -2 * d.dot(n));
+function entry(o, d, planes) {
+  let tn = -1e9, tf = 1e9, nn = null;
+  for (const p of planes) {
+    const dn = p.n.dot(d), t = (p.d - p.n.dot(o)) / dn;
+    if (dn < 0) { if (t > tn) { tn = t; nn = p.n; } } else if (dn > 0) { if (t < tf) tf = t; }
+  }
+  return tn < tf ? { t: tn, n: nn } : null;
+}
+function exitP(o, d, planes) {
+  let tm = 1e9, nn = null;
+  for (const p of planes) { const dn = p.n.dot(d); if (dn > 1e-9) { const t = (p.d - p.n.dot(o)) / dn; if (t < tm) { tm = t; nn = p.n; } } }
+  return { t: tm, n: nn };
+}
+/* follow the main path (total internal reflection until the first escape) */
+function path(o0, d0, planes, eta) {
+  const e = entry(o0, d0, planes); if (!e) return null;
+  const pts = [o0.clone()];
+  let o = o0.clone().addScaledVector(d0, e.t); pts.push(o.clone());
+  let d = refract(d0, e.n, 1 / eta);
+  for (let b = 0; b < 24; b++) {
+    const x = exitP(o, d, planes); o = o.clone().addScaledVector(d, x.t); pts.push(o.clone());
+    const out = refract(d, x.n.clone().negate(), eta);
+    if (out) return { pts, out, up: x.n.y > 0.02, exit: o };
+    d = reflect(d, x.n); o.addScaledVector(x.n, -1e-6);
+  }
+  return { pts, out: d, up: false, exit: o, trapped: true };
+}
+function returnRate(planes, yTop) {
+  /* light from the room: straight down plus rays tilted 15° and 30° from several directions */
+  let up = 0, tot = 0;
+  const eta = STONES[stoneKey].ior[1], dirs = [new THREE.Vector3(0, -1, 0)];
+  for (const tilt of [15, 30]) for (let k = 0; k < 6; k++) { const a = k * 60 * D2R + (tilt === 30 ? 0.5 : 0), t = tilt * D2R;
+    dirs.push(new THREE.Vector3(Math.sin(t) * Math.cos(a), -Math.cos(t), Math.sin(t) * Math.sin(a))); }
+  const N = 16;
+  for (const d of dirs) for (let i = -N; i <= N; i++) for (let j = -N; j <= N; j++) {
+    const o = new THREE.Vector3(i / N * cut.rx, yTop + 0.2, j / N * cut.rz).addScaledVector(d, -1.5);
+    const r = path(o, d, planes, eta); if (!r) continue;
+    tot++; if (r.up) up++;
+  }
+  return up / tot;
+}
+
+/* ---------- build / rebuild ---------- */
+let mode = 'spark', dispK = 2.5;
+const iorOf = k => { const s = STONES[stoneKey].ior; return new THREE.Vector3(s[1] + (s[0] - s[1]) * k, s[1], s[1] + (s[2] - s[1]) * k); };
+function rebuild(pavDeg) {
+  if (mesh) { gem.remove(mesh, edges, rays, leakDots); mesh.geometry.dispose(); edges.geometry.dispose(); rays.geometry.dispose(); }
+  cut = buildCut(pavDeg);
+  mesh = new THREE.Mesh(cut.geo, mode === 'spark' ? sparkMat : glassMat); gem.add(mesh);
+  edges = new THREE.LineSegments(new THREE.EdgesGeometry(cut.geo, 1), edgeMat); gem.add(edges);
+  cut.planes.forEach((p, i) => planeU[i].set(p.n.x, p.n.y, p.n.z, p.d));
+  if (typeof setPlanes === 'function') setPlanes(cut.planes);
+  sparkMat.uniforms.nPlanes.value = cut.planes.length;
+  gem.position.y = -(cut.yTop + cut.yBot) / 2 + 0.02;
+  buildRays();
+  const r = returnRate(cut.planes, cut.yTop);
+  document.getElementById('rate').textContent = Math.round(r * 100) + '%';
+  document.getElementById('rateBar').style.width = (r * 100).toFixed(1) + '%';
+  const diff = pavDeg - 40.75, st = STONES[stoneKey];
+  document.getElementById('rateSub').textContent =
+    CUTS[cutKey].flat ? '底が平らなカット：光は底から抜け、表面のきらめきを楽しむ' :
+    st.ior[1] < 2 ? '屈折率が低めの石：光が石の奥まで届き、色の深さとやわらかな輝きが際立つ' :
+    Math.abs(diff) < 0.6 ? (cutKey === 'round' ? '理想的なカット（トルコフスキー比率）付近' : '標準的なパビリオン角度') : diff > 0 ? '深すぎるカット：光が反対側の底から逃げる' : '浅すぎるカット：光が最初の底面で逃げる';
+  document.getElementById('sub').textContent = `${CUTS[cutKey].en} · ${st.name} · IOR ${st.ior[1].toFixed(2)} · ${cut.planes.filter(q => Math.abs(q.n.y) > 1e-6).length} FACETS`;
+  sparkMat.uniforms.absorb.value.fromArray(st.ab);
+  document.getElementById('stTag').textContent = st.name + '｜' + st.tag; document.getElementById('stDesc').textContent = st.desc;
+  setMode(mode);
+}
+function buildRays() {
+  const pos = [], col = [], leaks = [];
+  const cols = [[1, .25, .2], [.25, 1, .35], [.3, .45, 1]];
+  const ior = iorOf(dispK).toArray();
+  const d0 = new THREE.Vector3(0, -1, 0);
+  for (let i = 0; i < 15; i++) {
+    const x = (-1 + i / 7) * cut.rx * 0.9;
+    for (let ch = 0; ch < 3; ch++) {
+      const r = path(new THREE.Vector3(x, cut.yTop + 0.55, 0), d0, cut.planes, ior[ch]); if (!r) continue;
+      const pts = r.pts.slice(); pts.push(r.exit.clone().addScaledVector(r.out, r.up ? 0.75 : 0.35));
+      const c = cols[ch], dim = r.up ? 1 : 0.55;
+      for (let k = 0; k < pts.length - 1; k++) {
+        pos.push(pts[k].x, pts[k].y, pts[k].z, pts[k + 1].x, pts[k + 1].y, pts[k + 1].z);
+        const a = k === pts.length - 2 ? dim : 0.75;
+        col.push(c[0] * a, c[1] * a, c[2] * a, c[0] * a, c[1] * a, c[2] * a);
+      }
+      if (!r.up && ch === 1) leaks.push(r.exit);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  rays = new THREE.LineSegments(g, rayMat); gem.add(rays);
+  leakDots = new THREE.Group(); leaks.forEach(p => { const m = new THREE.Mesh(leakGeo, leakMat); m.position.copy(p); leakDots.add(m); }); gem.add(leakDots);
+}
+
+
+/* ---------- room + caustics (photon tracing from the spotlight) ---------- */
+const ROOM_R = 4.2, FLOOR_Y = -0.78;
+const LW = new THREE.Vector3(0.35, 1, 0.55).normalize();
+const roomMat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { uTheme: { value: 1 } },
+  vertexShader: `varying vec3 vW; void main(){ vW = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+  fragmentShader: `uniform float uTheme; varying vec3 vW; void main(){ vec3 d = normalize(vW);
+    vec3 c = mix(mix(vec3(0.020,0.021,0.030), vec3(0.055,0.058,0.075), smoothstep(-0.2,0.9,d.y)),
+                 mix(vec3(0.74,0.70,0.64), vec3(0.89,0.86,0.81), smoothstep(-0.2,0.9,d.y)), uTheme);
+    gl_FragColor = vec4(c,1.0); }` });
+const room = new THREE.Mesh(new THREE.SphereGeometry(ROOM_R, 64, 32), roomMat); scene.add(room);
+const mkFloor = (a, b, c3) => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+  const gr = g.createRadialGradient(128,128,0,128,128,128); gr.addColorStop(0,a); gr.addColorStop(.55,b); gr.addColorStop(1,c3);
+  g.fillStyle = gr; g.fillRect(0,0,256,256); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
+const floorDark = mkFloor('#1f2029','#121319','#07080c'), floorLight = mkFloor('#D6CCBE','#C9BEAF','#B9AE9F');
+const floorTex = floorLight;
+const floor = new THREE.Mesh(new THREE.CircleGeometry(ROOM_R * 0.995, 96), new THREE.MeshBasicMaterial({ map: floorTex, toneMapped: false }));
+floor.rotation.x = -Math.PI / 2; floor.position.y = FLOOR_Y; scene.add(floor);
+/* soft shadow under the stone */
+const shTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+  const gr = g.createRadialGradient(64,64,0,64,64,64); gr.addColorStop(0,'rgba(0,0,0,.55)'); gr.addColorStop(1,'rgba(0,0,0,0)');
+  g.fillStyle = gr; g.fillRect(0,0,128,128); return new THREE.CanvasTexture(c); })();
+const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5), new THREE.MeshBasicMaterial({ map: shTex, transparent: true, depthWrite: false }));
+shadow.rotation.x = -Math.PI / 2; shadow.position.set(-LW.x / LW.y * 0.6, FLOOR_Y + 0.002, -LW.z / LW.y * 0.6); scene.add(shadow);
+
+const spr = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
+  const gr = g.createRadialGradient(32,32,0,32,32,32); gr.addColorStop(0,'rgba(255,255,255,1)'); gr.addColorStop(.2,'rgba(255,255,255,.6)'),gr.addColorStop(.5,'rgba(255,255,255,.15)'); gr.addColorStop(1,'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0,0,64,64); return new THREE.CanvasTexture(c); })();
+const MAXPH = 90000;
+const phPos = new Float32Array(MAXPH * 3), phCol = new Float32Array(MAXPH * 3);
+const phGeo = new THREE.BufferGeometry();
+phGeo.setAttribute('position', new THREE.BufferAttribute(phPos, 3).setUsage(THREE.DynamicDrawUsage));
+phGeo.setAttribute('color', new THREE.BufferAttribute(phCol, 3).setUsage(THREE.DynamicDrawUsage));
+const phMat = new THREE.PointsMaterial({ size: 0.2, map: spr, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
+const photons = new THREE.Points(phGeo, phMat); photons.frustumCulled = false; scene.add(photons);
+
+let PL = new Float64Array(0), NP = 0;
+function setPlanes(planes) { NP = planes.length; PL = new Float64Array(NP * 4); planes.forEach((p, i) => { PL[i*4] = p.n.x; PL[i*4+1] = p.n.y; PL[i*4+2] = p.n.z; PL[i*4+3] = p.d; }); }
+/* stratified, fixed sample grid on a disk → smooth motion, no flicker */
+let js = 11; const rj = () => { js = (js * 16807) % 2147483647; return js / 2147483647; };
+const SAMPLES = []; { const N = 46; for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+  const u = (i + 0.5 + (rj() - .5) * .9) / N * 2 - 1, v = (j + 0.5 + (rj() - .5) * .9) / N * 2 - 1; if (u*u + v*v <= 1) SAMPLES.push([u, v]); } }
+const CH_COL = [[1.0, 0.22, 0.16], [0.25, 1.0, 0.35], [0.22, 0.42, 1.0]];
+let nPh = 0; const me = new Float64Array(16);
+function emit(px, py, pz, dx, dy, dz, w, ch) {
+  if (w < 0.012 || nPh >= MAXPH) return;
+  /* object → world */
+  const wx = me[0]*px + me[4]*py + me[8]*pz + me[12], wy = me[1]*px + me[5]*py + me[9]*pz + me[13], wz = me[2]*px + me[6]*py + me[10]*pz + me[14];
+  let vx = me[0]*dx + me[4]*dy + me[8]*dz, vy = me[1]*dx + me[5]*dy + me[9]*dz, vz = me[2]*dx + me[6]*dy + me[10]*dz;
+  let t = 1e9;
+  if (vy < -1e-4) { const tf = (FLOOR_Y - wy) / vy; const hx = wx + vx*tf, hz = wz + vz*tf; if (hx*hx + hz*hz < ROOM_R*ROOM_R*0.97) t = tf; }
+  if (t === 1e9) { const b = wx*vx + wy*vy + wz*vz, c = wx*wx + wy*wy + wz*wz - ROOM_R*ROOM_R*0.985; t = -b + Math.sqrt(b*b - c); }
+  const k = nPh * 3, col = CH_COL[ch], g = w * phGain;
+  phPos[k] = wx + vx*t; phPos[k+1] = wy + vy*t + (vy < -1e-4 ? 0.004 : 0); phPos[k+2] = wz + vz*t;
+  phCol[k] = col[0]*g; phCol[k+1] = col[1]*g; phCol[k+2] = col[2]*g; nPh++;
+}
+let phGain = 0.95;
+function traceOne(ox, oy, oz, dx, dy, dz, eta, ch, ab) {
+  let tn = -1e9, tf = 1e9, ni = -1;
+  for (let i = 0; i < NP; i++) { const q = i*4, dn = PL[q]*dx + PL[q+1]*dy + PL[q+2]*dz, t = (PL[q+3] - (PL[q]*ox + PL[q+1]*oy + PL[q+2]*oz)) / dn;
+    if (dn < 0) { if (t > tn) { tn = t; ni = i; } } else if (dn > 0 && t < tf) tf = t; }
+  if (ni < 0 || tn >= tf) return;
+  let px = ox + dx*tn, py = oy + dy*tn, pz = oz + dz*tn;
+  let nx = PL[ni*4], ny = PL[ni*4+1], nz = PL[ni*4+2];
+  const r0 = ((eta - 1) / (eta + 1)) ** 2;
+  let c = -(dx*nx + dy*ny + dz*nz), F = r0 + (1 - r0) * (1 - c) ** 5;
+  emit(px, py, pz, dx + 2*c*nx, dy + 2*c*ny, dz + 2*c*nz, F * 0.6, ch);              // surface glint
+  const e1 = 1 / eta, k1 = 1 - e1*e1*(1 - c*c), s1 = e1*c - Math.sqrt(k1);
+  dx = e1*dx + s1*nx; dy = e1*dy + s1*ny; dz = e1*dz + s1*nz;
+  let thr = 1 - F;
+  for (let b = 0; b < 8; b++) {
+    let tm = 1e9, mi = 0;
+    for (let i = 0; i < NP; i++) { const q = i*4, dn = PL[q]*dx + PL[q+1]*dy + PL[q+2]*dz;
+      if (dn > 1e-9) { const t = (PL[q+3] - (PL[q]*px + PL[q+1]*py + PL[q+2]*pz)) / dn; if (t < tm) { tm = t; mi = i; } } }
+    px += dx*tm; py += dy*tm; pz += dz*tm; if (ab) thr *= Math.exp(-ab * tm);
+    nx = PL[mi*4]; ny = PL[mi*4+1]; nz = PL[mi*4+2];
+    c = dx*nx + dy*ny + dz*nz;
+    const k = 1 - eta*eta*(1 - c*c);
+    if (k >= 0) {
+      const s = Math.sqrt(k) - eta*c, rx = eta*dx + s*nx, ry = eta*dy + s*ny, rz = eta*dz + s*nz;
+      const cosT = rx*nx + ry*ny + rz*nz, Fo = r0 + (1 - r0) * (1 - cosT) ** 5;
+      emit(px, py, pz, rx, ry, rz, thr * (1 - Fo), ch);
+      thr *= Fo; if (thr < 0.02) return;
+    }
+    dx -= 2*c*nx; dy -= 2*c*ny; dz -= 2*c*nz;
+    px -= nx*1e-7; py -= ny*1e-7; pz -= nz*1e-7;
+  }
+}
+const _inv = new THREE.Matrix4(), _l = new THREE.Vector3(), _u = new THREE.Vector3(), _v = new THREE.Vector3(), _c = new THREE.Vector3();
+function updateCaustics() {
+  nPh = 0;
+  mesh.updateMatrixWorld(); me.set(mesh.matrixWorld.elements);
+  _inv.copy(mesh.matrixWorld).invert();
+  _l.copy(LW).transformDirection(_inv);                       // toward the light, object space
+  _u.set(0, 1, 0).cross(_l); if (_u.lengthSq() < 1e-6) _u.set(1, 0, 0); _u.normalize(); _v.crossVectors(_l, _u);
+  _c.set(0, (cut.yTop + cut.yBot) / 2, 0);
+  const ior = sparkMat.uniforms.ior.value.toArray(), R = Math.max(cut.rx, cut.rz) + 0.06, AB = STONES[stoneKey].ab;
+  for (const [a, b] of SAMPLES) {
+    const ox = _c.x + _u.x*a*R + _v.x*b*R + _l.x*2, oy = _c.y + _u.y*a*R + _v.y*b*R + _l.y*2, oz = _c.z + _u.z*a*R + _v.z*b*R + _l.z*2;
+    for (let ch = 0; ch < 3; ch++) traceOne(ox, oy, oz, -_l.x, -_l.y, -_l.z, ior[ch], ch, AB[ch]);
+  }
+  phGeo.setDrawRange(0, nPh);
+  phGeo.attributes.position.needsUpdate = true; phGeo.attributes.color.needsUpdate = true;
+}
+let causOn = true, theme = 1;
+function applyTheme() {
+  const t = mode === 'ray' ? 0 : theme;
+  sparkMat.uniforms.uTheme.value = t; roomMat.uniforms.uTheme.value = t;
+  floor.material.map = t ? floorLight : floorDark; floor.material.needsUpdate = true;
+  shadow.material.opacity = t ? 0.55 : 1;
+  phGain = t ? 0.95 : 0.42;
+  document.body.classList.toggle('light', !!t);
+  document.getElementById('thD').classList.toggle('on', !theme); document.getElementById('thL').classList.toggle('on', !!theme);
+}
+
+/* ---------- UI ---------- */
+const $ = id => document.getElementById(id);
+let motion = 'spin', motionPref = 'spin', camTween = null, lastTouch = -1e9, wT = 0;
+/* random camera work: smooth, never-repeating path from several slow waves with random phases */
+const PH = Array.from({ length: 8 }, () => Math.random() * Math.PI * 2);
+const wPos = new THREE.Vector3(), wTgt = new THREE.Vector3();
+function wander(t) {
+  const az = 0.22 * t + 1.1 * Math.sin(0.071 * t + PH[0]) + 0.5 * Math.sin(0.19 * t + PH[1]);
+  const pol = Math.min(98, Math.max(14, 54 + 30 * Math.sin(0.093 * t + PH[2]) + 12 * Math.sin(0.23 * t + PH[3]))) * D2R;
+  const dist = 2.45 + 0.45 * Math.sin(0.083 * t + PH[4]) + 0.18 * Math.sin(0.27 * t + PH[5]);
+  wTgt.set(0.06 * Math.sin(0.15 * t + PH[6]), -0.05 + 0.05 * Math.sin(0.12 * t + PH[7]), 0.06 * Math.cos(0.17 * t + PH[6]));
+  wPos.set(Math.sin(pol) * Math.cos(az), Math.cos(pol), Math.sin(pol) * Math.sin(az)).multiplyScalar(dist).add(wTgt);
+}
+function setMotion(m, remember = true) {
+  motion = m; if (remember) motionPref = m;
+  document.querySelectorAll('#motion button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+  if (m === 'auto') lastTouch = performance.now() - 3000;
+}
+document.querySelectorAll('#motion button').forEach(b => b.onclick = () => setMotion(b.dataset.m));
+function tweenCam(pos, target) { camTween = { p0: camera.position.clone(), t0: controls.target.clone(), p1: pos, t1: target, k: 0 }; }
+function setMode(m) {
+  const changed = m !== mode; mode = m;
+  $('mSpark').classList.toggle('on', m === 'spark'); $('mRay').classList.toggle('on', m === 'ray');
+  mesh.material = m === 'spark' ? sparkMat : glassMat;
+  edges.visible = m === 'ray'; rays.visible = m === 'ray'; leakDots.visible = m === 'ray';
+  $('note').classList.toggle('on', m === 'ray');
+  photons.visible = causOn && m === 'spark';
+  applyTheme();
+  if (changed) {
+    if (m === 'ray') { gem.rotation.y = 0; setMotion('stop', false); tweenCam(new THREE.Vector3(0, 0.2, 3.4), new THREE.Vector3(0, 0.16, 0)); }
+    else { setMotion(motionPref); tweenCam(new THREE.Vector3(0, 1.45, 2.15), new THREE.Vector3(0, -0.05, 0)); }
+  }
+}
+$('mSpark').onclick = () => setMode('spark');
+$('mRay').onclick = () => setMode('ray');
+$('thD').onclick = () => { theme = 0; applyTheme(); };
+$('thL').onclick = () => { theme = 1; applyTheme(); };
+$('caus').onclick = () => { causOn = !causOn; $('caus').classList.toggle('on', causOn); setMode(mode); };
+const pav = $('pav');
+pav.oninput = () => { $('pavO').textContent = (+pav.value).toFixed(2) + '°'; rebuild(+pav.value); };
+$('ideal').onclick = () => { pav.value = 40.75; pav.oninput(); };
+$('disp').oninput = () => { dispK = +$('disp').value; $('dispO').textContent = '×' + dispK; sparkMat.uniforms.ior.value.copy(iorOf(dispK));
+  gem.remove(rays, leakDots); rays.geometry.dispose(); buildRays(); setMode(mode); };
+renderer.domElement.addEventListener('pointerdown', () => { camTween = null; lastTouch = performance.now(); });
+renderer.domElement.addEventListener('wheel', () => { lastTouch = performance.now(); }, { passive: true });
+
+function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h;
+  camera.fov = w / h < 0.8 ? 48 : 32; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+
+sparkMat.uniforms.ior.value.copy(iorOf(dispK));
+function chips(el, obj, cur, onPick, dot) {
+  el.innerHTML = ''; for (const [k, v] of Object.entries(obj)) { const b = document.createElement('button'); b.className = 'chip' + (k === cur() ? ' on' : '');
+    b.innerHTML = (dot ? `<i style="background:${v.dot}"></i>` : '') + v.name; b.onclick = () => { onPick(k); [...el.children].forEach(c => c.classList.toggle('on', c === b)); }; el.appendChild(b); } }
+chips($('stones'), STONES, () => stoneKey, k => { stoneKey = k; sparkMat.uniforms.ior.value.copy(iorOf(dispK)); rebuild(+pav.value); }, true);
+chips($('cuts'), CUTS, () => cutKey, k => { cutKey = k; pav.disabled = !!CUTS[k].flat; rebuild(+pav.value); });
+rebuild(40.75);
+
+/* ---------- loop ---------- */
+const tmp = new THREE.Vector3();
+let last = performance.now(), T = 0;
+function step(dt) {
+  T += dt;
+  if (motion !== 'stop') gem.rotation.y += dt * (motion === 'auto' ? 0.1 : 0.28);
+  sparkMat.uniforms.uRot.value = T * 0.05;
+  if (camTween) {
+    camTween.k = Math.min(1, camTween.k + dt * 1.6); const e = 1 - Math.pow(1 - camTween.k, 3);
+    camera.position.lerpVectors(camTween.p0, camTween.p1, e); controls.target.lerpVectors(camTween.t0, camTween.t1, e);
+    if (camTween.k >= 1) camTween = null;
+  } else if (motion === 'auto' && mode === 'spark') {
+    /* follow the wandering path; pause while the viewer drags, then ease back in */
+    wT += dt; const idle = (performance.now() - lastTouch) / 1000;
+    if (idle > 3) { wander(wT); const a = 1 - Math.exp(-dt * 1.4 * Math.min(1, (idle - 3) / 3));
+      camera.position.lerp(wPos, a); controls.target.lerp(wTgt, a); }
+  }
+  controls.update();
+  gem.updateMatrixWorld();
+  if (photons.visible) updateCaustics();
+  sparkMat.uniforms.camObj.value.copy(mesh.worldToLocal(tmp.copy(camera.position)));
+  sparkMat.uniforms.objToWorld.value.setFromMatrix4(mesh.matrixWorld);
+  sparkMat.uniforms.camDir.value.copy(camera.position).sub(controls.target).normalize();
+  renderer.render(scene, camera);
+}
+let dpr = Math.min(devicePixelRatio, 1.75), slow = 0, fast = 0;
+function adapt(raw) {   // keep it smooth on slower GPUs: lower the render resolution when frames get slow
+  if (raw > 0.034) { slow++; fast = 0; } else if (raw < 0.018) { fast++; slow = 0; } else { slow = fast = 0; }
+  if (slow > 20 && dpr > 0.6) { dpr = Math.max(0.6, dpr * 0.8); renderer.setPixelRatio(dpr); resize(); slow = 0; }
+  if (fast > 240 && dpr < Math.min(devicePixelRatio, 1.75)) { dpr = Math.min(Math.min(devicePixelRatio, 1.75), dpr * 1.15); renderer.setPixelRatio(dpr); resize(); fast = 0; }
+}
+function loop(now) { if (window.__capture) return; const raw = (now - last) / 1000, dt = Math.min(0.05, raw); last = now; adapt(raw); step(dt); requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+window.__renderAt = (t, m) => { window.__capture = true; if (m && m !== mode) { setMode(m); } camTween = null;
+  if (m === 'ray') { camera.position.set(0, 0.2, 3.4); controls.target.set(0, 0.16, 0); } else { camera.position.set(0, 1.45, 2.15); controls.target.set(0, -0.05, 0); }
+  gem.rotation.y = m === 'ray' ? 0 : t * 0.28; T = t; motion = 'stop'; step(0); return true; };
+window.__wander = (t) => { window.__capture = true; wander(t); camera.position.copy(wPos); controls.target.copy(wTgt); gem.rotation.y = t * 0.1; T = t; motion = 'stop'; step(0); return true; };
+window.__setPav = v => { pav.value = v; pav.oninput(); };
+window.__rate = (c, st, pv) => { cutKey = c; stoneKey = st; rebuild(pv || 40.75); return document.getElementById('rate').textContent; };
+window.__set = (c, st) => { cutKey = c; stoneKey = st; sparkMat.uniforms.ior.value.copy(iorOf(dispK)); rebuild(40.75); };
+window.__ready = true;
+</script>
+</body>
+</html>

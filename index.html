@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>好奇心の標本箱</title>
+<meta name="description" content="ふと興味を持ったことを、AIのClaudeと対話しながら、触って遊べる小さなコンテンツにしています。">
+<meta property="og:title" content="好奇心の標本箱">
+<meta property="og:description" content="ふと興味を持ったことを、AIのClaudeと対話しながら、触って遊べる小さなコンテンツにしています。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@700&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Cabinet of Curiosities</div>
+    <h1>好奇心の標本箱</h1>
+    <p>ふと興味を持ったことを、AIのClaudeと対話しながら、触って遊べる小さなコンテンツにしています。</p>
+    <div class="meta mono" id="count"></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <nav class="filters" id="filters" aria-label="体験のしかたで絞り込む"></nav>
+  <div class="grid" id="grid"></div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>好奇心の標本箱 ─ AIのClaudeと一緒につくっています</span>
+    <span>どの作品も、ブラウザだけで遊べます</span>
+  </div>
+</footer>
+
+<script src="works.js"></script>
+<script>
+const VERBS = ["眺める","つくる","遊ぶ","しらべる"];
+const works = [...(window.WORKS||[])];
+// 番号は古い順に振り、表示は新しい順
+works.forEach((w,i)=>w.no = String(i+1).padStart(3,"0"));
+const sorted = [...works].sort((a,b)=> b.date.localeCompare(a.date) || b.no.localeCompare(a.no));
+const fmt = d => d.replace("-", ".");
+const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
+
+document.getElementById("count").textContent = `SPECIMENS — ${works.length}`;
+
+let current = "すべて";
+function renderFilters(){
+  const el = document.getElementById("filters");
+  const items = ["すべて", ...VERBS];
+  el.innerHTML = `<span class="lb">体験のしかた</span>` + items.map(v=>{
+    const n = v==="すべて" ? works.length : works.filter(w=>w.verb===v).length;
+    return `<button class="chip ${v===current?"on":""}" data-v="${v}" ${n?"":"disabled"}>${v}<span class="n">${n}</span></button>`;
+  }).join("");
+  el.querySelectorAll("button").forEach(b=>b.onclick=()=>{ current=b.dataset.v; renderFilters(); renderGrid(); });
+}
+function renderGrid(){
+  const list = sorted.filter(w=> current==="すべて" || w.verb===current);
+  document.getElementById("grid").innerHTML = list.length ? list.map(w=>`
+    <a class="specimen" href="work.html#${encodeURIComponent(w.id)}">
+      <div class="box">
+        <img src="works/${w.id}/thumb.jpg" alt="${esc(w.title)}" loading="lazy">
+        <span class="pin">No.${w.no}</span>
+      </div>
+      <div class="label">
+        <div class="row"><span class="verb">${esc(w.verb)}</span><span class="mono">${fmt(w.date)}</span></div>
+        <h2>${esc(w.title)}</h2>
+        <p>${esc(w.catch)}</p>
+        <div class="tags">${(w.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>
+      </div>
+    </a>`).join("") : `<div class="empty">この棚はまだ空っぽです</div>`;
+}
+renderFilters(); renderGrid();
+</script>
+</body>
+</html>
