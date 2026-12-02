@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ソフィアと、ちえ。</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Shippori+Mincho:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 静かで遠くまで届く夜の語り口。大人向け、落ち着いたトーン
+   IDEA: 航空路線や通信網を描く夜の世界地図。同じ意味の名前どうしが光の弧で結ばれる
+   PICTURE: 太平洋中心のドット地図に、光る点・弧・行き交う光の粒
+   COLOUR and TYPE: 夜の紺 #0a0e15、ドット #253244、光の金 #f2cf7e、文字 #ece4d0。明朝＋Cormorant
+   LAYOUT: 意味の見出し→大きな地図→意味の切り替え→名前ごとの解説 */
+:root{color-scheme:dark;--bg:#0a0e15;--ink:#ece4d0;--mut:#8f97a6;--gold:#e2bd6e;--line:#222c3b;
+--serif:'Cormorant Garamond','Shippori Mincho',serif;--jp:'Shippori Mincho','Cormorant Garamond',serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 var(--jp);overflow-x:clip}
+.band{padding:clamp(24px,3.5vw,48px) max(4vw,16px);max-width:1400px;margin:0 auto}
+.top{display:block}
+.intro{margin:10px 0 0;max-width:52em;color:#8b93a1;font-size:13px;line-height:1.85}
+.brand{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px}
+.tt{font:600 clamp(20px,2.4vw,26px)/1.3 var(--jp);letter-spacing:.14em;color:var(--ink)}
+.st{font:500 14px var(--jp);letter-spacing:.16em;color:var(--mut)}
+.lead{color:var(--mut);margin:0;font-size:14px}
+.head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px 24px;align-items:center;margin-top:28px}
+.head svg{width:clamp(52px,7vw,76px);height:clamp(52px,7vw,76px);color:var(--gold)}
+h1{font:600 clamp(38px,6vw,60px)/1.05 var(--jp);letter-spacing:.14em;margin:0;text-wrap:balance}
+.kind{display:inline-block;font:500 13px/1.6 var(--jp);border:1px solid #4b4330;color:var(--gold);padding:1px 10px;border-radius:2px;letter-spacing:.12em;margin-left:14px;vertical-align:10px}
+.line{font:italic 500 19px/1.55 var(--serif);color:#c3b9a2;margin:6px 0 0}
+.stats{display:flex;gap:28px;text-align:right}
+.stats div{font-size:13px;color:var(--mut);line-height:1.4}
+.stats b{display:block;font:600 30px/1.1 var(--serif);color:var(--ink);white-space:nowrap}
+.mapw{position:relative;margin:22px 0 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+#map{display:block;width:100%;height:auto}
+.arc{fill:none;stroke:#f2cf7e;stroke-width:1.4;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.3s cubic-bezier(.5,0,.2,1) forwards}
+.glow{fill:none;stroke:#f2b84e;stroke-width:5;opacity:.35;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.3s cubic-bezier(.5,0,.2,1) forwards}
+.pt,.lab,.pulse{opacity:0;animation:fade .6s ease forwards}
+.lab rect{fill:rgba(9,13,20,.82);stroke:#3a3424;stroke-width:.6}
+.lab.hl rect,.pt.hl .core{stroke:#f2cf7e}
+.lab.hl rect{stroke-width:1.2}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fade{to{opacity:1}}
+.deckh{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;margin:34px 0 14px;color:var(--mut);font-size:14px}
+.deckh h2{font:600 19px var(--jp);letter-spacing:.14em;color:var(--ink);margin:0}
+.deckh svg{width:20px;height:24px;vertical-align:-6px;margin-right:6px}
+.deck{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px}
+.cd{aspect-ratio:200/330;border:0;padding:0;background:none;cursor:pointer;perspective:1200px;transition:transform .3s;color:inherit;font:inherit;text-align:left}
+.cd:hover{transform:translateY(-4px)}
+.flip{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,.7,.2,1)}
+.cd.b .flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.face>svg{width:100%;height:100%;display:block;filter:drop-shadow(0 8px 14px rgba(0,0,0,.55))}
+.cd[aria-pressed=true] .face>svg{filter:drop-shadow(0 0 10px rgba(242,190,90,.35)) drop-shadow(0 8px 14px rgba(0,0,0,.55))}
+.face.bk{transform:rotateY(180deg)}
+.bkc{position:absolute;inset:8% 11% 7%;display:flex;flex-direction:column}
+.bh{margin:0 0 4px;font:600 12px/1.4 var(--jp);color:var(--gold);letter-spacing:.14em;text-align:center;border-bottom:1px solid #3d3624;padding-bottom:6px}
+.bkc ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;justify-content:space-evenly;flex:1}
+.bkc li{line-height:1.2}
+.bkc b{font:600 15px/1.15 var(--serif);color:var(--ink)}
+.bkc i{font-style:normal;font-size:10.5px;color:#c9bf9f;margin-left:5px}
+.bkc span{display:block;font-size:9.5px;color:#a8905c;margin-top:1px}
+.bh.long{font-size:10.5px;letter-spacing:.04em}
+.bkc .many li{line-height:1.08}.bkc .many b{font-size:12.5px}.bkc .many i{font-size:9px}.bkc .many span{font-size:9px;margin-top:0;color:#b8a272}
+.btn{font:500 14px var(--jp);color:var(--ink);background:transparent;border:1px solid #4b4330;border-radius:3px;min-height:44px;padding:0 16px;cursor:pointer;letter-spacing:.08em}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:0 28px;margin-top:30px}
+.nm{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);color:inherit;font:inherit;padding:14px 4px 16px;cursor:default}
+.nm.hl{border-top-color:var(--gold)}
+.nm .n{font:600 24px/1.2 var(--serif)}
+.nm .k{font-size:13px;color:#c3b9a2;margin-left:8px}
+.nm .l{display:block;color:var(--gold);font-size:13px;margin-top:4px}
+.nm .e{display:block;color:var(--mut);font-size:14px;line-height:1.6;margin-top:2px}
+.nm .d{display:block;color:#6f7889;font-size:12.5px;margin-top:6px}
+.note{color:#646c7a;font-size:13px;margin-top:40px;border-top:1px solid var(--line);padding-top:14px;line-height:1.7}
+@media(max-width:720px){.head{grid-template-columns:auto minmax(0,1fr)}.stats{grid-column:1/-1;text-align:left}}
+@media(prefers-reduced-motion:reduce){.flip,.cd{transition:none}.arc,.glow{animation:none;stroke-dashoffset:0}.pt,.lab,.pulse{animation:none;opacity:1}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
+<div class="band">
+  <div class="top"><p class="brand"><span class="tt">ソフィアと、ちえ。</span><span class="st">遠い国の、同じ意味の名前</span></p><p class="intro">Sophia（ソフィア）と智恵（ちえ）。遠く離れた国で、言葉も文字も違うのに、同じ意味の名前がつけられています。光、平和、海、花――人が名前に込める願いや、名前にしたくなるものは、どこでもよく似ています。知らない国の名前の向こうに、自分と同じことを願った誰かがいる。その近さを、世界地図の上で結んでみました。</p></div>
+  <div class="head">
+    <svg viewBox="-50 -50 100 100" aria-hidden="true"><use id="hsym" href="#s-light" x="-50" y="-50" width="100" height="100"/></svg>
+    <div><h1><span id="ht">光</span><span class="kind" id="hk">人の名前</span></h1><p class="line" id="hl"></p></div>
+    <div class="stats"><div><b id="sn">6</b>つの名前</div><div><b id="sd">0</b>いちばん遠い2点の距離</div></div>
+  </div>
+</div>
+<div class="mapw"><svg id="map" viewBox="0 26 1000 386" role="img" aria-labelledby="maplabel"><title id="maplabel">同じ意味の名前がある場所を光の弧で結んだ世界地図</title><g id="land"></g><g id="lit"></g><g id="layer"></g></svg></div>
+<div class="band" style="padding-top:8px">
+  <div style="margin-top:16px"><button class="btn" id="tour" aria-pressed="false">順にめぐる</button></div>
+  <div id="chips"></div>
+  <div class="list" id="list"></div>
+  <p class="note">人名は、その言語が話される代表的な国に点を置いています（例：英語はイギリス、スペイン語はメキシコ、サンスクリット語はインド。ラテン語は古代ローマとしてイタリアに置いています）。点の位置は国のおおよその中心で、距離も国どうしのおおよその距離です。国・地域は代表例で、名前の発祥や使われる範囲を限るものではありません。地名は実際の場所です。<br>読み方は目安です。正式な訳名ではなく、語源と漢字の意味による対応例で、「子・美・奈」などの付加要素や男女の区別は一致しません。＊は意訳・イメージによる対応で、直訳ではありません（例：「要」は「柱」の直訳ではない）。語源と実際の名付けの動機も別のものです。<br>語源は一般的な人名・地名辞典で広く知られている説に限り、一部は Behind the Name の各名前項目を参考にしています。弧は日本の名前（ない場合は最初の名前）を起点に結んでいます。</p>
+</div>
+
+<script>
+{
+const CITY={
+'ロンドン':[54,-2,'イギリス'],'パリ':[46.6,2.4,'フランス'],'ローマ':[42.8,12.5,'イタリア'],'メキシコシティ':[23.6,-102.5,'メキシコ'],'リオデジャネイロ':[-10.8,-52.9,'ブラジル'],
+'アテネ':[39.1,22,'ギリシャ'],'エルサレム':[31.2,34.9,'イスラエル'],'リヤド':[24,45,'サウジアラビア'],'アンカラ':[39,35.2,'トルコ'],'モスクワ':[56.5,40,'ロシア'],
+'オスロ':[61,9,'ノルウェー'],'ダブリン':[53.2,-8,'アイルランド'],'インヴァネス':[57,-4.5,'スコットランド'],'ヴァーラーナシー':[22.5,79,'インド'],'テヘラン':[32.5,54,'イラン'],
+'ホノルル':[20.8,-156.3,'ハワイ'],'オークランド':[-41,174,'ニュージーランド'],'ジャカルタ':[-2.5,118,'インドネシア'],'東京':[36.5,138.5,'日本'],'北京':[35,104,'中国'],
+'サラゴサ':[40.2,-3.6,'スペイン'],'ニューヨーク':[39.5,-98.5,'アメリカ']};
+const P=[
+{id:'light',t:'光',sym:'light',line:'Lucy と light は、遠い祖先の言葉 *leuk-（輝く）を分け合っている。',n:[
+['Lucy','ルーシー','英語','ラテン語 lux「光」に由来する名の系統','ロンドン'],['Lucia','ルチア','イタリア語','lux「光」から','ローマ'],['Luz','ルス','スペイン語','「光」そのもの','メキシコシティ'],['Nur','ヌール','アラビア語','nūr「光」。Noor とも綴り、トルコやインドネシアでも使われる','リヤド'],['Photini','フォティニ','ギリシャ語','phōs「光」から','アテネ'],['光','ひかり','日本語','「光」','東京']]},
+{id:'peace',t:'平和',sym:'olive',line:'平和や静けさを願う名前は、北欧にもインドにも日本にもある。',n:[
+['Irene','アイリーン','英語','ギリシャ語 eirēnē「平和」から。欧州各国ではイレーネとも','ロンドン'],['Frida','フリーダ','北欧の言語','古い言葉 frid「平和」から','オスロ'],['Paz','パス','スペイン語','「平和」','メキシコシティ'],['Salomé','サロメ','ヘブライ語系','shalom「平和」と同じ語根','エルサレム'],['Shanti','シャーンティ','サンスクリット語','「静けさ・平和」。インドやネパールで使われる','ヴァーラーナシー'],['和・和子','のどか・かずこ','日本語','「和やか」の和','東京']]},
+{id:'love',t:'愛',sym:'rings',line:'「愛された子」という名前は、いくつもの言語にある。',n:[
+['Amanda','アマンダ','英語','ラテン語「愛されるべき人」','ロンドン'],['Aimée','エメ','フランス語','「愛された人」','パリ'],['David','ダヴィド','ヘブライ語','「愛された者」','エルサレム'],['Habib','ハビーブ','アラビア語','「愛しい人」','リヤド'],['愛','あい','日本語','「愛」','東京']]},
+{id:'hope',t:'希望',sym:'anchor',line:'希望は、どの言語でも子どもの名前として選ばれてきた。',n:[
+['Hope','ホープ','英語','「希望」','ロンドン'],['Esperanza','エスペランサ','スペイン語','「希望」','メキシコシティ'],['Nadia','ナディア','ロシア語','Nadezhda「希望」から','モスクワ'],['Elpida','エルピダ','ギリシャ語','elpis「希望」','アテネ'],['Umut','ウムト','トルコ語','「希望」','アンカラ'],['Amal','アマル','アラビア語','「希望・願望」。中東や北アフリカで使われる','リヤド'],['望','のぞみ','日本語','「望み」','東京']]},
+{id:'victory',t:'勝利',sym:'wreath',line:'勝利の名前は、ギリシャの女神から今日の名前へと続いている。',n:[
+['Victoria','ヴィクトリア','ラテン語','victoria「勝利」','ローマ'],['Victor','ヴィクター','英語・フランス語','ラテン語「勝利者」','パリ'],['Nicholas','ニコラス','英語','ギリシャ語 nikē「勝利」＋ laos「民」','ロンドン'],['Berenice','ベレニケ','ギリシャ語','Pherenikē「勝利をもたらす者」','アテネ'],['Zafer','ザフェル','トルコ語','アラビア語 ẓafar「勝利」から','アンカラ'],['Jaya','ジャヤ','サンスクリット語','「勝利」','ヴァーラーナシー'],['勝・勝利','まさる・かつとし','日本語','「勝つ」','東京']]},
+{id:'wisdom',t:'知恵',sym:'eye',line:'賢くあれ、という願いは言語を選ばない。',n:[
+['Sophia','ソフィア','ギリシャ語','sophia「知恵」','アテネ'],['Sophie','ソフィー','フランス語','Sophia から','パリ'],['Hikmat','ヒクマト','アラビア語','ḥikma「知恵」','リヤド'],['Hikmet','ヒクメット','トルコ語','アラビア語 ḥikma「知恵」から','アンカラ'],['智恵','ちえ','日本語','「智恵・知恵」','東京']]},
+{id:'grace',t:'恵み',sym:'wheat',line:'授かった、という感覚が名前になる。',n:[
+['Hannah','ハンナ','ヘブライ語','Ḥannah「恵み」。Anna の元の形','エルサレム'],['Grace','グレース','英語','「恵み」','ロンドン'],['Charis','カリス','ギリシャ語','charis「恵み・優美」','アテネ'],['恵','めぐみ','日本語','「恵み」','東京']]},
+{id:'fortune',t:'幸福',sym:'wheel',line:'幸せであるように。祈りの形はよく似ている。',n:[
+['Felicity','フェリシティ','英語','ラテン語 felicitas「幸福」から','ロンドン'],['Beatrice','ベアトリーチェ','イタリア語','ラテン語 beatus「祝福された」と結びつく','ローマ'],['Asher','アシェル','ヘブライ語','「幸い」','エルサレム'],['Saad','サアド','アラビア語','saʿd「幸運」','リヤド'],['Ananda','アーナンダ','サンスクリット語','「幸福・至福」','ヴァーラーナシー'],['幸・幸子','さち・さちこ','日本語','「幸い」','東京']]},
+{id:'king',t:'王',sym:'crown',line:'王という名前・名字は、ヨーロッパから中国まで見つかる。',n:[
+['Vasilis','ヴァシリス','ギリシャ語','basileus「王」から。英語の Basil と同じ語','アテネ'],['Rex','レックス','ラテン語','「王」','ローマ'],['Rey','レイ','スペイン語','「王」','メキシコシティ'],['Malik','マリク','アラビア語','「王」','リヤド'],['王','ワン','中国語','名字。「王」そのもの','北京']]},
+{id:'life',t:'生命',sym:'life',line:'「生きること」そのものを名前にする。',n:[
+['Zoe','ゾーイ','ギリシャ語','zōē「生命」','アテネ'],['Eve','イヴ','英語','ヘブライ語 Ḥawwāh「生きる者」から','ロンドン'],['Vida','ビダ','スペイン語','「生命」','メキシコシティ'],['Hayat','ハヤート','アラビア語','「生命」','リヤド']]},
+{id:'sun',t:'太陽',sym:'sun',line:'空でいちばん明るいものを、人は名前に借りた。',n:[
+['Sol','ソル','ポルトガル語・スペイン語','「太陽」','リオデジャネイロ'],['Sunniva','スンニヴァ','北欧の言語','古英語 Sunngifu「太陽の贈り物」から','オスロ'],['Shams','シャムス','アラビア語','「太陽」','リヤド'],['Surya','スーリヤ','サンスクリット語','「太陽」','ヴァーラーナシー'],['陽','はる','日本語','「陽」','東京']]},
+{id:'flame',t:'炎',sym:'flame',line:'小さな火、という愛らしい名前。',n:[
+['Aidan','エイダン','アイルランド語','Áedán「小さな炎」','ダブリン'],['Agni','アグニ','サンスクリット語','「火」','ヴァーラーナシー'],['炎','ほむら','日本語','「炎」','東京']]},
+{id:'sea',t:'海',sym:'waves',line:'海に生きる人々は、子に海の名を与えた。',n:[
+['Marina','マリーナ','ラテン語','marinus「海の」から','ローマ'],['Moana','モアナ','マオリ語','「海」','オークランド'],['Kai','カイ','ハワイ語','「海」','ホノルル'],['Deniz','デニズ','トルコ語','「海」','アンカラ'],['海','うみ','日本語','「海」','東京']]},
+{id:'pearl',t:'真珠',sym:'shell',line:'海の底の宝石は、東でも西でも名前になった。',n:[
+['Margaret','マーガレット','英語','ギリシャ語 margaritēs「真珠」から','ロンドン'],['Perla','ペルラ','スペイン語','「真珠」','メキシコシティ'],['Lulu','ルル','アラビア語','luʾluʾ「真珠」','リヤド'],['Mutiara','ムティアラ','インドネシア語','「真珠」','ジャカルタ'],['真珠・珠','まじゅ・たま','日本語','「真珠」','東京']]},
+{id:'star',t:'星',sym:'star',line:'夜空を見上げる感覚は、どこでも同じだった。',n:[
+['Stella','ステラ','ラテン語','「星」','ローマ'],['Estelle','エステル','フランス語','stella から','パリ'],['Sitara','シタラ','ペルシャ語・ウルドゥー語','「星」','テヘラン'],['Yıldız','ユルドゥズ','トルコ語','「星」','アンカラ'],['Tara','ターラー','サンスクリット語','「星」','ヴァーラーナシー'],['星・星奈','せい・せな','日本語','「星」','東京']]},
+{id:'dove',t:'鳩',sym:'dove',line:'穏やかな鳥の名は、預言者から聖人へと受け継がれた。',n:[
+['Paloma','パロマ','スペイン語','「鳩」','メキシコシティ'],['Columba','コルンバ','ラテン語','「鳩」','ローマ'],['Jonah','ヨナ','ヘブライ語','yonah「鳩」','エルサレム'],['Callum','カラム','スコットランド・ゲール語','Columba から','インヴァネス']]},
+{id:'stone',t:'石',sym:'stones',line:'揺るがないもの、の名前。',n:[
+['Petros','ペトロス','ギリシャ語','petros「石」・petra「岩」','アテネ'],['Peter','ピーター','英語','Petros から','ロンドン'],['Pierre','ピエール','フランス語','Petros から。「石」という普通名詞でもある','パリ'],['Pietro','ピエトロ','イタリア語','Petros から','ローマ'],['Pedro','ペドロ','スペイン語','Petros から','メキシコシティ'],['巌','いわお','日本語','「大きな岩」','東京']]},
+{id:'flower',t:'花',sym:'flower',line:'咲くものを名前に。最も古く、最も広い発想のひとつ。',n:[
+['Flora','フローラ','ラテン語','花の女神の名','ローマ'],['Fleur','フルール','フランス語','「花」','パリ'],['Anthea','アンシア','ギリシャ語','anthos「花」から','アテネ'],['Florence','フローレンス','英語','ラテン語 florens「花咲く」から','ロンドン'],['花','はな','日本語','「花」','東京']]},
+{id:'lily',t:'百合',sym:'lily',line:'同じ花が、ヘブライ語でも日本語でも名前になった。',n:[
+['Susanna','スザンナ','ヘブライ語系','shoshannah「百合」から','エルサレム'],['Lily','リリー','英語','「百合」','ロンドン'],['Liliana','リリアーナ','イタリア語','ラテン語 lilium「百合」から','ローマ'],['百合','ゆり','日本語','「百合」','東京']]},
+{id:'joy',t:'喜び',sym:'cup',line:'喜びを、そのまま名前にする。',n:[
+['Joy','ジョイ','英語','「喜び」','ロンドン'],['Letizia','レティツィア','イタリア語','ラテン語 laetitia「喜び」から','ローマ'],['Farah','ファラハ','アラビア語','「喜び・幸福」。イランでも使われる','リヤド'],['喜子','よしこ','日本語','「喜ぶ」','東京']]},
+{id:'pillar',t:'支える存在',sym:'pillar',free:1,line:'人を支える柱であれ、という願い。',n:[
+['Pilar','ピラール','スペイン語','「柱」。サラゴサの聖母（柱の聖母）の称号から','サラゴサ'],['Imad','イマード','アラビア語','「支え・柱」','リヤド'],['要','かなめ','日本語','「物事の要（かなめ）」','東京']]},
+{id:'axis',t:'揺るがない軸',sym:'polaris',free:1,line:'動かないもの、揺るがないものへのあこがれ。',n:[
+['Ethan','イーサン','英語','ヘブライ語「堅固な・永続する」から。米国で特に多い','ニューヨーク'],['Dhruva','ドゥルヴァ','サンスクリット語','「不動の・堅固な」。北極星の名でもある','ヴァーラーナシー'],['毅・堅','つよし・けん','日本語','「つよい・かたい」','東京']]},
+{id:'dawn',t:'夜明け',sym:'dawn',line:'一日の始まりの光を、名前に。',n:[
+['Aurora','アウローラ','ラテン語','「夜明け」。イタリアやスペインで使われる','ローマ'],['Dawn','ドーン','英語','「夜明け」','ロンドン'],['Usha','ウシャ','サンスクリット語','「夜明け」に由来','ヴァーラーナシー'],['暁・暁子','あきら・あきこ','日本語','「暁（あかつき）」','東京']]},
+{id:'moon',t:'月',sym:'moon',line:'夜を照らす月も、世界中で名前になった。',n:[
+['Luna','ルナ','ラテン語・スペイン語','「月」','ローマ'],['Selene','セレーネ','ギリシャ語','selēnē「月」','アテネ'],['Qamar','カマル','アラビア語','「月」','リヤド'],['Chandra','チャンドラ','サンスクリット語','「月」','ヴァーラーナシー'],['美月・月乃','みつき・つきの','日本語','「月」','東京']]},
+{id:'jasmine',t:'ジャスミン',sym:'jasmine',line:'ひとつの花の名前が、ペルシャから東西へ旅をした。',n:[
+['Jasmine','ジャスミン','英語','花の名前。語源はペルシャ語','ロンドン'],['Yasmin','ヤスミン','ペルシャ語','yāsaman「ジャスミン」から。アラビア語圏でも使われる','テヘラン'],['茉莉','まり','日本語','茉莉花（ジャスミン）の茉莉','東京']]},
+{id:'town',t:'新しい町',sym:'gate',place:1,line:'新しくつくった町を、そのまま「新しい町」と呼ぶ。',n:[
+['Napoli','ナポリ','イタリア','ギリシャ語 Neapolis「新しい町」から',[40.85,14.27]],['Novgorod','ノヴゴロド','ロシア','novy「新しい」＋ gorod「町」',[58.52,31.27]],['Carthago','カルタゴ','チュニジア（古代都市）','フェニキア語 Qart-ḥadašt「新しい町」から',[36.85,10.33]],['Newcastle','ニューカッスル','イギリス','「新しい城」',[54.98,-1.61]],['Nablus','ナーブルス','パレスチナ','ローマ時代の名 Neapolis から',[32.22,35.26]]]},
+{id:'mount',t:'白い山',sym:'mountain',place:1,line:'雪を戴く山を見て、人は同じ言葉を口にした。',n:[
+['白山','はくさん','日本','「白い山」',[36.15,136.77]],['Mont Blanc','モンブラン','フランス・イタリア','「白い山」',[45.83,6.86]],['Mauna Kea','マウナケア','ハワイ','「白い山」',[19.82,-155.47]],['Dhaulagiri','ダウラギリ','ネパール','サンスクリット語系で「白い山」',[28.7,83.49]],['Lebanon','レバノン','レバノン','「白い」を意味する語根 lbn から。雪の山脈にちなむ',[34.3,36.1]]]},
+{id:'capital',t:'方角の都',sym:'compass',place:1,line:'都を「どちらの方角にあるか」で名づける。',n:[
+['東京','とうきょう','日本','「東の都」',[35.68,139.69]],['北京','ペキン','中国','「北の都」',[39.9,116.4]],['南京','ナンキン','中国','「南の都」',[32.06,118.8]],['Đông Kinh','ドンキン','ベトナム','ハノイの旧名。漢字で「東京」、英語の Tonkin の語源',[21.03,105.85]]]}
+];
+const DOTS='0.5,27.3,32.1,174.1,181.1,183.1,190.6,199.26;0.5,59.3,81.8,167.5,175.1,178.1,181.2,184.3,189.2,193.1,200.25;0.6,54.2,73.16,105.1,111.1,173.2,184.1,186.8,208.17;0.4,52.2,63.1,69.16,86.7,96.3,166.6,176.2,181.2,184.3,188.5,194.2,209.16;0.5,51.3,61.3,65.34,101.1,103.1,105.7,166.2,170.8,184.1,188.2,191.8,209.16;0.5,32.5,55.1,61.3,65.54,125.1,142.13,162.1,171.10,184.2,189.1,191.2,195.7,210.1,212.13;0.1,28.1,30.13,46.2,53.8,62.70,140.33,176.2,185.4,190.2,198.4,210.15;27.12,40.4,47.15,65.72,143.49,198.7,211.11;5.5,26.6,35.5,44.87,134.2,140.49,190.1,195.7,211.8;6.2,25.6,33.97,136.1,143.44,189.2,195.1,199.4,212.6;14.1,22.8,32.96,140.45,195.3,213.4;22.8,33.2,37.79,120.3,141.10,153.32,195.5,216.1;22.3,26.4,33.74,118.2,146.2,159.26,195.6,202.2;15.2,26.3,32.1,34.72,117.3,145.1,147.1,160.26,196.9;15.3,24.1,27.1,32.72,116.4,142.1,161.29,195.11;12.3,17.2,24.80,105.1,116.3,162.30,194.14;13.2,16.4,22.86,116.2,163.30,195.14;16.2,20.87,108.1,116.1,165.42,208.1;18.88,165.1,167.34,202.1,204.1,207.3;17.89,107.1,166.37,209.2;18.20,40.1,42.7,52.53,107.1,112.1,166.40;18.8,28.9,43.5,50.54,107.1,166.35,202.2;13.8,26.1,30.6,45.4,52.49,106.3,166.33;13.7,24.1,27.2,31.6,38.4,44.5,53.47,106.1,166.32;13.6,20.1,24.1,31.2,35.15,52.41,95.1,97.1,106.1,166.31;13.5,27.1,32.2,36.13,52.41,97.2,106.1,167.30;15.1,19.6,37.1,39.1,41.53,98.2,104.3,168.28;15.10,39.1,41.52,98.1,101.5,168.28;13.13,41.53,100.1,170.24;13.15,31.3,40.55,100.1,171.22;13.36,50.45,171.1,173.15,190.3;8.1,12.27,40.9,51.44,172.1,174.9,192.1;10.30,41.9,52.1,54.40,173.1,175.8,192.2;9.32,42.9,53.1,57.1,60.33,176.7;9.32,43.12,62.30,94.1,177.6;8.34,43.13,62.13,76.13,178.5,194.1;9.33,44.12,64.9,77.8,87.1,178.5,187.2,196.1;9.33,45.9,64.8,78.7,87.1,179.5,187.2,198.3;9.34,45.8,65.5,78.8,94.1,181.8;8.35,45.6,65.4,80.7,94.1,185.6;8.37,46.3,65.4,80.7,94.2,187.5;8.38,52.1,66.3,80.1,83.4,94.1,96.1,189.2;10.36,48.3,66.3,76.1,80.1,84.2,190.2,197.4,205.1;10.40,67.1,80.1,84.1,92.1,97.1,191.1,194.1,196.10;11.39,69.1,81.1,96.2,193.1,195.12;12.7,22.27,81.2,91.2,94.1,195.13;22.1,24.25,79.1,82.1,90.3,195.16;25.23,80.1,82.1,88.4,195.17;25.21,81.2,87.6,94.1,98.1,194.19;25.20,81.2,87.5,98.1,100.2,186.1,193.20;25.19,82.3,88.4,93.2,101.2,104.2,110.1,193.23;26.18,83.2,90.1,93.2,100.1,102.7,193.27;26.17,84.1,93.1,95.1,105.5,113.1,193.29;27.16,85.2,88.1,106.5,194.28;27.16,90.3,95.2,106.2,110.1,118.1,194.28;27.17,96.1,111.1,195.26;27.17,100.1,195.25;27.17,49.1,100.4,107.1,196.23;26.18,49.1,97.2,100.3,107.2,196.23;26.18,47.3,96.9,107.3,123.1,198.21;26.16,46.4,95.15,199.20;27.14,47.2,94.17,200.19;27.14,46.3,53.1,91.21,200.18;28.13,46.3,90.23,200.18;28.13,46.2,90.24,200.14;28.11,90.24,200.13;28.11,90.25,199.14;29.9,91.24,199.14;30.8,91.23,199.13;30.7,91.6,102.12,199.12;30.3,91.3,103.1,105.8,199.11;106.7,127.1,198.10;106.6,128.1,198.10;128.2,198.8;111.1,128.1,198.7;110.1,126.2,197.6;110.1,125.2,198.5;123.3,197.5;196.6;197.5;198.3;197.3,206.2;198.1,200.1;200.4';
+const S=1.6,CEN=150;
+const rel=lon=>((lon-CEN+540)%360)-180;
+const X=lon=>(rel(lon)+180)/360*1000,Y=lat=>(90-lat)/180*500;
+const fx=n=>+n.toFixed(1);
+const $=id=>document.getElementById(id);
+const DOT=[];DOTS.split(';').forEach((row,j)=>{const lat=78-j*S;if(!row)return;row.split(',').forEach(r=>{const[a,b]=r.split('.').map(Number);for(let i=a;i<a+b;i++)DOT.push([fx((i*S+S/2)/360*1000),fx(Y(lat)),lat,i*S+S/2-180+CEN])})});
+const dotPath=arr=>arr.map(d=>`M${d[0]-.75} ${d[1]}a.75 .75 0 1 0 1.5 0a.75 .75 0 1 0 -1.5 0`).join('');
+$('land').innerHTML=`<path d="${dotPath(DOT)}" fill="#8a9fc2"/>`;
+
+/* symbols (gold line art) */
+const G='#e2bd6e',DK='#0a0e15';
+const pol=(r,a)=>[fx(r*Math.cos(a*Math.PI/180)),fx(r*Math.sin(a*Math.PI/180))];
+function rays(n,r1,r2,alt){let s='';for(let i=0;i<n;i++){const a=i*360/n,r=alt&&i%2?r1+(r2-r1)*.55:r2,[x1,y1]=pol(r1,a),[x2,y2]=pol(r,a);s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`}return s}
+function star(n,R,r,rot=-90){let p=[];for(let i=0;i<n*2;i++)p.push(pol(i%2?r:R,rot+i*180/n).join(' '));return 'M'+p.join(' L')+'Z'}
+const leaf=(x,y,a,rx=8,ry=3.2)=>`<ellipse cx="${fx(x)}" cy="${fx(y)}" rx="${rx}" ry="${ry}" transform="rotate(${fx(a)} ${fx(x)} ${fx(y)})"/>`;
+const SYM={
+light:`<g stroke-width="1.2">${rays(24,19,42,true)}</g><circle r="13"/><circle r="6" fill="currentColor" stroke="none"/>`,
+sun:(()=>{let s='';for(let i=0;i<12;i++){const a=i*30,[x1,y1]=pol(21,a-8),[x2,y2]=pol(38,a),[x3,y3]=pol(21,a+8);s+=`<path d="M${x1} ${y1} L${x2} ${y2} L${x3} ${y3}"/>`}return s+`<circle r="18"/><circle r="8" fill="currentColor" stroke="none"/>`})(),
+olive:(()=>{let s='<path d="M-32 34 Q-4 8 28 -32"/>';[.14,.28,.42,.56,.7,.84].forEach((t,i)=>{const x=(1-t)**2*-32+2*(1-t)*t*-4+t*t*28,y=(1-t)**2*34+2*(1-t)*t*8+t*t*-32,dx=2*(1-t)*28+2*t*32,dy=2*(1-t)*-26+2*t*-40,a=Math.atan2(dy,dx)*180/Math.PI,sd=i%2?1:-1;s+=leaf(x+sd*6*Math.cos((a+90)*Math.PI/180),y+sd*6*Math.sin((a+90)*Math.PI/180),a+sd*30)});return s+`<circle cx="-8" cy="4" r="3.2" fill="currentColor"/><circle cx="10" cy="-12" r="3.2" fill="currentColor"/>`})(),
+rings:`<circle cx="-11" r="19"/><circle cx="11" r="19"/>`,
+anchor:`<circle cy="-33" r="6"/><path d="M0 -27 V33 M-16 -15 H16 M-29 8 Q-26 33 0 33 Q26 33 29 8 M-34 13 L-29 4 L-23 12 M34 13 L29 4 L23 12"/>`,
+wreath:(()=>{let s='';[-1,1].forEach(sd=>{const p1=pol(30,sd<0?105:75),p2=pol(30,sd<0?245:-65);s+=`<path d="M${p1[0]} ${p1[1]} A30 30 0 0 ${sd<0?1:0} ${p2[0]} ${p2[1]}"/>`;for(let th=112;th<=240;th+=21){const a=sd<0?th:180-th,[ox,oy]=pol(36,a);s+=leaf(ox,oy,a+(sd<0?60:-60),7.5,3)}});return s})(),
+eye:`${[-150,-120,-90,-60,-30].map(a=>{const[x1,y1]=pol(30,a),[x2,y2]=pol(43,a);return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`}).join('')}<path d="M-38 4 Q0 -26 38 4 Q0 32 -38 4Z"/><circle cy="4" r="11"/><circle cy="4" r="5" fill="currentColor" stroke="none"/>`,
+wheat:[-22,0,22].map(a=>`<g transform="rotate(${a} 0 36)"><path d="M0 36 V-26"/>${[-22,-12,-2,8].map(y=>leaf(-4,y,-60,6.5,2.8)+leaf(4,y,60,6.5,2.8)).join('')}${leaf(0,-31,90,6.5,2.8)}</g>`).join(''),
+wheel:`<circle r="33"/><circle r="22"/>${(()=>{let s='';for(let i=0;i<8;i++){const[x1,y1]=pol(7,i*45),[x2,y2]=pol(22,i*45);s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`}return s})()}<circle r="6" fill="currentColor" stroke="none"/>`,
+crown:`<path d="M-30 16 L-33 -14 L-16 2 L0 -26 L16 2 L33 -14 L30 16Z M-31 16 H31 V27 H-31Z"/><g fill="currentColor" stroke="none"><circle cx="-33" cy="-15" r="3.6"/><circle cy="-27" r="4"/><circle cx="33" cy="-15" r="3.6"/></g>`,
+life:`<circle cy="-14" r="27"/><path d="M-5 32 Q-2 12 -3 0 M5 32 Q2 12 3 0 M-3 2 Q-12 -6 -16 -18 M3 2 Q12 -8 18 -20 M0 0 V-28 M-5 32 Q-16 36 -26 35 M5 32 Q16 36 26 35 M-36 38 H36"/>`,
+flame:`<path d="M0 -38 C16 -18 26 -4 20 14 C16 30 -16 30 -20 14 C-24 0 -6 -10 0 -38Z"/><path d="M0 -12 C8 0 12 8 8 18 C5 25 -6 25 -8 18 C-10 10 -3 4 0 -12Z" fill="currentColor" stroke="none"/>`,
+waves:`<path d="M-15 -14 A15 15 0 0 1 15 -14 M-24 -14 H24"/>`+[-2,12,26].map(y=>`<path d="M-42 ${y} q10.5 -9 21 0 t21 0 t21 0 t21 0"/>`).join(''),
+shell:(()=>{let s=`<path d="M0 22 L-32 10 A34 34 0 0 1 32 10Z"/>`;for(let a=220;a<=320;a+=20){const[x,y]=pol(34,a);s+=`<line x1="0" y1="22" x2="${x}" y2="${fx(y+22)}"/>`}return s+`<circle cy="30" r="8" fill="currentColor" stroke="none"/>`})(),
+star:`<path d="${star(8,40,13)}"/><path d="${star(4,16,5)}" fill="currentColor" stroke="none"/>`,
+dove:`<path d="M-37 -13 L-45.5 -9.5 Q-40.5 -7 -35 -7.5"/><path d="M-37 -13 C-35 -22 -25 -26 -18.5 -19.5 C-15 -15.5 -12 -10.5 -8 -8.5"/><path d="M-15 -4 Q-11 -5.5 -8 -8.5 C-4 -15 -2 -22 6 -26 C16 -30.5 28 -33 34.5 -39 Q38.5 -42 38.5 -36 C38 -15 25 6 4 8.5"/><path d="M11.5 9 Q18 17 24 18.8 C32 21 40 21.8 45 23.2 Q47.5 25 45.8 28.5 C42.5 35 37 39 31.5 40.4 Q29 41 27.2 39 L19.5 31.2 Q16.5 28.2 12 28.6 C1 29.6 -13 27.8 -20.5 19.8 C-25.5 14.5 -27 8 -29 2.5 C-30.5 -2 -31.5 -6 -35 -7.5"/><g stroke-width="1.1"><path d="M10 0 C18 -8 25 -18 30 -30"/><path d="M4 -6 C10 -12 14 -18 18 -25"/><path d="M27 25 L40 27.5"/><path d="M25 29 L36 35"/></g><circle cx="-31.5" cy="-15.5" r="2.2" fill="currentColor" stroke="none"/>`,
+stones:`<ellipse cy="24" rx="30" ry="10"/><ellipse cx="2" cy="7" rx="22" ry="8"/><ellipse cx="-1" cy="-7" rx="15" ry="7"/><ellipse cx="1" cy="-19" rx="9" ry="5"/>`,
+flower:[0,72,144,216,288].map(a=>`<ellipse cy="-18" rx="10" ry="17" transform="rotate(${a})"/>`).join('')+`<circle r="7" fill="currentColor" stroke="none"/>`,
+lily:`<path d="M0 8 V40 M0 30 Q-14 26 -20 14 Q-8 18 0 28 M0 8 Q-26 -2 -32 -26 Q-12 -18 0 8Z M0 8 Q26 -2 32 -26 Q12 -18 0 8Z M0 -38 Q12 -12 0 8 Q-12 -12 0 -38Z"/>`,
+gate:`<path d="M-40 36 V-22 L-25 -36 V36 M-25 36 V0 Q0 -30 25 0 V36 M25 36 V-36 L40 -22 V36 M-48 36 H48 M-40 -22 H-25 M25 -22 H40"/>`,
+mountain:`<path d="M-42 30 L-8 -24 L4 -6 L14 -18 L42 30 M-48 30 H48 M-8 -24 L-19 -6 L-12 -9 L-6 -3 L0 -12 L4 -6"/><circle cx="26" cy="-28" r="6" fill="currentColor" stroke="none"/>`,
+cup:`<path d="M-22 -14 H22 Q22 8 0 12 Q-22 8 -22 -14Z"/><path d="M-22 -14 Q0 -8 22 -14" stroke-width="1.2"/><path d="M0 12 V28 M-15 34 Q0 26 15 34 Z"/><path d="M-6 18 H6"/><path d="${star(4,7,1.8)}" transform="translate(0 -30)" fill="currentColor" stroke="none"/><path d="${star(4,4.5,1.2)}" transform="translate(-16 -26)" fill="currentColor" stroke="none"/><path d="${star(4,4.5,1.2)}" transform="translate(16 -26)" fill="currentColor" stroke="none"/>`,
+dawn:(()=>{let s='<path d="M-44 10 H44"/><path d="M-17 10 A17 17 0 0 1 17 10"/><path d="M-9 10 A9 9 0 0 1 9 10Z" fill="currentColor" stroke="none"/>';for(let a=-165;a<=-15;a+=21.4){const[x1,y1]=pol(23,a),[x2,y2]=pol(a%2?36:31,a);s+=`<line x1="${x1}" y1="${fx(y1+10)}" x2="${x2}" y2="${fx(y2+10)}"/>`}return s+'<path d="M-32 19 H32 M-22 27 H22 M-12 35 H12" stroke-width="1.3"/>'})(),
+moon:`<path d="M9 -27 A28.5 28.5 0 1 0 9 27 A22 22 0 0 1 9 -27Z"/><path d="M2 -19 A21 21 0 0 0 2 19" stroke-width="1.1"/><path d="${star(4,7,1.8)}" transform="translate(24 -16)" fill="currentColor" stroke="none"/><path d="${star(4,4,1.1)}" transform="translate(32 6)" fill="currentColor" stroke="none"/>`,
+jasmine:[0,72,144,216,288].map(a=>`<path d="M0 -5 Q-12 -17 -3 -33 Q3 -26 6 -18 Q8 -10 2 -5" transform="rotate(${a})"/>`).join('')+`<circle r="4.5" fill="currentColor" stroke="none"/><path d="M-6 30 Q-22 26 -30 36 Q-16 42 -6 30Z M-6 30 L-24 34" stroke-width="1.6"/><path d="M6 30 Q22 26 30 36 Q16 42 6 30Z" stroke-width="1.6"/>`,
+pillar:`<path d="M-24 -31 H24 M-20 -31 Q-21 -25 -14 -24 H14 Q21 -25 20 -31"/><circle cx="-21" cy="-27" r="3"/><circle cx="21" cy="-27" r="3"/><path d="M-13 -24 V27 M13 -24 V27"/><path d="M-4.5 -21 V24 M4.5 -21 V24" stroke-width="1.1"/><path d="M-17 27 H17 V32 H-17Z M-24 37 H24"/><path d="M0 -44 L4 -38 L0 -32.5 L-4 -38Z" fill="currentColor" stroke="none"/>`,
+polaris:`<circle cy="-4" r="20" stroke-width="1.1" stroke-dasharray="1.5 4.5"/><circle cy="-4" r="30" stroke-width="1" stroke-dasharray="7 5"/><path d="M0 -46 L4.5 -8 L18 -4 L4.5 0 L0 40 L-4.5 0 L-18 -4 L-4.5 -8Z"/><path d="M0 -14 L3 -4 L0 6 L-3 -4Z" fill="currentColor" stroke="none"/><path d="M-30 44 H30" stroke-width="1.4"/>`,
+compass:`<circle r="30"/><path d="${star(4,42,8)}"/><path d="${star(4,22,5,-45)}"/><circle r="4" fill="currentColor" stroke="none"/>`
+};
+$('defs').innerHTML=`<filter id="blur" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="2.4"/></filter><radialGradient id="halo"><stop offset="0" stop-color="#ffe3a0" stop-opacity=".9"/><stop offset=".35" stop-color="#f2b84e" stop-opacity=".35"/><stop offset="1" stop-color="#f2b84e" stop-opacity="0"/></radialGradient>`+Object.entries(SYM).map(([k,b])=>`<symbol id="s-${k}" viewBox="-50 -50 100 100" overflow="visible"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${b}</g></symbol>`).join('');
+
+/* helpers */
+function km(a,b){const R=6371,r=Math.PI/180,dl=(b[0]-a[0])*r,dn=(b[1]-a[1])*r,h=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+const kmTxt=d=>(Math.round(d/10)*10).toLocaleString('ja-JP')+' km';
+const tw=(s,px)=>[...s].reduce((w,ch)=>w+(/[\u0000-ɏḀ-ỿ]/.test(ch)?.52:1)*px,0);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isJa=s=>!/^[\u0000-ɏḀ-ỿ\s]+$/.test(s);
+
+let cur=P.find(c=>c.id==='wisdom'),timer=null;
+const map=$('map'),layer=$('layer');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function render(){const c=cur,W=Math.max(map.clientWidth,300),narrow=W<640;
+const pts=c.n.map(nm=>{const ll=c.place?nm[4]:CITY[nm[4]].slice(0,2);return{nm,ll,x:fx(X(ll[1])),y:fx(Y(ll[0])),city:c.place?'':(/^ラテン語/.test(nm[2])?'古代ローマ':nm[2].includes(CITY[nm[4]][2])?'':CITY[nm[4]][2])}});
+let VB={x:0,y:26,w:1000,h:386};
+if(narrow){const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);let x0=Math.min(...xs)-60,x1=Math.max(...xs)+60,y0=Math.min(...ys)-60,y1=Math.max(...ys)+40;let w=x1-x0,h=y1-y0;if(w/h>1.25)h=w/1.25;else w=h*1.25;w=Math.min(w,1000);h=Math.min(h,386);const cx=(x0+x1)/2,cy=(y0+y1)/2;VB={x:Math.max(0,Math.min(1000-w,cx-w/2)),y:Math.max(26,Math.min(412-h,cy-h/2)),w,h}}
+map.setAttribute('viewBox',`${fx(VB.x)} ${fx(VB.y)} ${fx(VB.w)} ${fx(VB.h)}`);
+const u=VB.w/W;
+let ai=pts.findIndex(p=>p.nm[2]==='日本語'||p.nm[2]==='日本');if(ai<0)ai=0;const A=pts[ai];
+pts.forEach(p=>p.d=km(A.ll,p.ll));
+let far=0;pts.forEach(a=>pts.forEach(b=>{far=Math.max(far,km(a.ll,b.ll))}));
+/* header */
+$('hsym').setAttribute('href','#s-'+c.sym);$('ht').textContent=c.t;$('hk').textContent=(c.place?'土地の名前':'人の名前')+(c.free?'　＊意訳による対応':'');$('hl').textContent=c.line;
+$('sn').textContent=pts.length;$('sd').textContent=kmTxt(far);
+/* lit dots near points */
+const lit=DOT.filter(d=>pts.some(p=>(d[0]-p.x)**2+(d[1]-p.y)**2<20**2));
+$('lit').innerHTML=`<path d="${dotPath(lit)}" fill="#b89a62" opacity=".95"/>`;
+/* arcs */
+let s='',g='',pl='';
+pts.forEach((p,i)=>{if(i===ai)return;const dx=p.x-A.x,dy=p.y-A.y,len=Math.hypot(dx,dy),h=Math.min(150,len*.32),mx=(A.x+p.x)/2,my=(A.y+p.y)/2-h,d=`M${A.x} ${A.y} Q${fx(mx)} ${fx(my)} ${p.x} ${p.y}`,del=(.15+i*.12).toFixed(2);
+g+=`<path class="glow" pathLength="1" d="${d}" style="animation-delay:${del}s"/>`;
+s+=`<path class="arc" pathLength="1" d="${d}" style="animation-delay:${del}s"/>`;
+if(!reduce)pl+=`<circle class="pulse" r="${fx(2.6*u)}" fill="#fff3d0" style="animation-delay:${(+del+1.2).toFixed(2)}s"><animateMotion dur="${(2.2+len/400).toFixed(2)}s" begin="${(i*.37).toFixed(2)}s" repeatCount="indefinite" path="${d}"/></circle>`});
+/* points */
+let pt='';pts.forEach((p,i)=>{const r=(i===ai?5:3.6)*u;pt+=`<g class="pt" data-i="${i}" style="animation-delay:${i===ai?0:(.15+i*.12+1).toFixed(2)}s"><circle cx="${p.x}" cy="${p.y}" r="${fx(r*5)}" fill="url(#halo)"/>${reduce?'':`<circle cx="${p.x}" cy="${p.y}" r="${fx(r)}" fill="none" stroke="#f2cf7e" stroke-width="${fx(u)}"><animate attributeName="r" values="${fx(r)};${fx(r*4.5)}" dur="2.6s" begin="${(i*.4).toFixed(1)}s" repeatCount="indefinite"/><animate attributeName="opacity" values=".8;0" dur="2.6s" begin="${(i*.4).toFixed(1)}s" repeatCount="indefinite"/></circle>`}<circle class="core" cx="${p.x}" cy="${p.y}" r="${fx(r)}" fill="#fff3d0" stroke="#0a0e15" stroke-width="${fx(u*1.2)}"/></g>`});
+/* labels: greedy placement in viewBox units */
+const placed=[],obs=pts.map(p=>({x:p.x-7*u,y:p.y-7*u,w:14*u,h:14*u}));
+const hit=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
+let lb='';const order=pts.map((p,i)=>i).sort((a,b)=>(a===ai?-1:b===ai?1:pts[a].x-pts[b].x));
+order.forEach(i=>{const p=pts[i],nm=p.nm,big=narrow?13:16,sm=narrow?10:11;
+const l1=tw(nm[0],big)+(nm[1]?8+tw(nm[1],sm):0),l2=narrow?0:tw(nm[2]+(p.city?'・'+p.city:''),sm);
+const bw=(Math.max(l1,l2)+16)*u,bh=(narrow?22:42)*u;
+let best=null;
+for(const r of [10,26,46,70,100,135]){for(const a of [0,180,-35,35,-145,145,-90,90,-60,60,-120,120]){const ox=p.x+Math.cos(a*Math.PI/180)*r*u,oy=p.y+Math.sin(a*Math.PI/180)*r*u,c=Math.cos(a*Math.PI/180);
+const bx=c>.3?ox:c<-.3?ox-bw:ox-bw/2,by=Math.abs(Math.sin(a*Math.PI/180))<.3?oy-bh/2:Math.sin(a*Math.PI/180)<0?oy-bh:oy,box={x:bx,y:by,w:bw,h:bh};
+if(bx<VB.x+2||by<VB.y+2||bx+bw>VB.x+VB.w-2||by+bh>VB.y+VB.h-2)continue;
+if(placed.some(q=>hit(box,q))||obs.some((q,j)=>j!==i&&hit(box,q))||hit(box,{x:p.x-4*u,y:p.y-4*u,w:8*u,h:8*u}))continue;best={...box,ox,oy,r};break}if(best)break}
+if(!best){const bx=Math.min(Math.max(p.x+10*u,VB.x+2),VB.x+VB.w-bw-2);best={x:bx,y:p.y+8*u,w:bw,h:bh,ox:p.x,oy:p.y,r:10}}
+placed.push(best);
+const cx=Math.min(Math.max(p.x,best.x),best.x+best.w),cy=Math.min(Math.max(p.y,best.y),best.y+best.h);
+const ty=best.y+(narrow?15:19)*u,tx=best.x+8*u;
+lb+=`<g class="lab" data-i="${i}" style="animation-delay:${i===ai?.2:(.15+i*.12+1.1).toFixed(2)}s">${best.r>10?`<line x1="${p.x}" y1="${p.y}" x2="${fx(cx)}" y2="${fx(cy)}" stroke="#8c7746" stroke-width="${fx(.8*u)}"/>`:''}<rect x="${fx(best.x)}" y="${fx(best.y)}" width="${fx(bw)}" height="${fx(bh)}" rx="${fx(2*u)}"/>
+<text x="${fx(tx)}" y="${fx(ty)}" font-size="${fx(big*u)}" fill="#f6eedb" font-family="${isJa(nm[0])?'Shippori Mincho':'Cormorant Garamond'},serif" font-weight="600">${esc(nm[0])}<tspan font-size="${fx(sm*u)}" fill="#cbbf9f" font-family="Shippori Mincho,serif" font-weight="400" dx="${fx(8*u)}">${esc(nm[1])}</tspan></text>
+${narrow?'':`<text x="${fx(tx)}" y="${fx(ty+17*u)}" font-size="${fx(sm*u)}" fill="#d8b66c" font-family="Shippori Mincho,serif">${esc(nm[2])}${p.city?'・'+esc(p.city):''}</text>`}</g>`});
+layer.innerHTML=`<g filter="url(#blur)">${g}</g>${s}${pl}${pt}${lb}`;
+/* list */
+$('list').innerHTML=pts.map((p,i)=>`<button class="nm" data-i="${i}"><span class="n">${esc(p.nm[0])}</span><span class="k">${esc(p.nm[1])}</span><span class="l">${esc(p.nm[2])}${p.city?'・'+esc(p.city):''}</span><span class="e">${esc(p.nm[3])}</span><span class="d">${i===ai?'起点':esc(c.place?A.nm[0]:CITY[A.nm[4]][2])+' から '+kmTxt(p.d)}</span></button>`).join('');
+bindHL()}
+function hl(i,on){document.querySelectorAll(`[data-i="${i}"]`).forEach(e=>e.classList.toggle('hl',on))}
+function bindHL(){document.querySelectorAll('.pt,.lab,.nm').forEach(e=>{const i=e.dataset.i;e.onmouseenter=()=>hl(i,true);e.onmouseleave=()=>hl(i,false);e.onfocus=()=>hl(i,true);e.onblur=()=>hl(i,false)})}
+
+/* cards */
+const MAJ=['wisdom','life','grace','king','pillar','love','victory','axis','fortune','peace','hope','moon','light','dawn','joy'],MIN=['sun','flame','sea','pearl','star','dove','stone','flower','lily','jasmine'],PL=['town','mount','capital'];
+const byId=Object.fromEntries(P.map(c=>[c.id,c]));
+const DECK=[...MAJ,...MIN,...PL].map(k=>byId[k]);
+const roman=n=>[[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']].reduce((r,[v,c])=>{while(n>=v){r+=c;n-=v}return r},'');
+DECK.forEach((c,i)=>c.num=roman(i+1));
+const CG='#c9a45c';
+const corner=()=>{let s=`<g fill="none" stroke="${CG}" stroke-width=".7"><path d="M44 0 A44 44 0 0 1 0 44 M34 0 A34 34 0 0 1 0 34 M22 0 A22 22 0 0 1 0 22"/>`;for(let a=15;a<90;a+=15){const[x1,y1]=pol(22,a),[x2,y2]=pol(44,a);s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-width=".5"/>`}return s+`</g><circle cx="20" cy="20" r="1.8" fill="${CG}"/>`};
+const sp=(x,y,r)=>`<path d="M${fx(x-r)} ${fx(y)}H${fx(x+r)}M${fx(x)} ${fx(y-r)}V${fx(y+r)}"/>`;
+$('defs').insertAdjacentHTML('beforeend',`
+<filter id="cgrain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="7"/><feColorMatrix values="0 0 0 0 .9  0 0 0 0 .8  0 0 0 0 .6  1 0 0 0 -.5"/></filter>
+<radialGradient id="cvig" cx=".5" cy=".45" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></radialGradient>
+<g id="cbase"><rect width="200" height="330" rx="10" fill="#2a3d5c"/><rect width="200" height="330" rx="10" filter="url(#cgrain)" opacity=".16"/><rect width="200" height="330" rx="10" fill="url(#cvig)"/>
+<rect x="8" y="8" width="184" height="314" rx="6" fill="none" stroke="${CG}" stroke-width="1.2"/><rect x="14" y="14" width="172" height="302" rx="3" fill="none" stroke="${CG}" stroke-width=".5"/></g>
+<g id="cdeco"><g transform="translate(14 14)">${corner()}</g><g transform="translate(186 14) scale(-1 1)">${corner()}</g><g transform="translate(14 316) scale(1 -1)">${corner()}</g><g transform="translate(186 316) scale(-1 -1)">${corner()}</g>
+<circle cx="100" cy="160" r="58" fill="#1f2f4a" stroke="${CG}" stroke-width=".9"/><circle cx="100" cy="160" r="65" fill="none" stroke="${CG}" stroke-width=".5" stroke-dasharray="1 3"/>
+<g stroke="${CG}" stroke-width=".8" fill="none">${[...Array(8)].map((_,i)=>{const[x,y]=pol(76,22.5+i*45);return sp(100+x,160+y,3.2)}).join('')}${sp(46,96,2.2)}${sp(154,224,2.2)}${sp(152,92,1.8)}${sp(48,226,1.8)}</g>
+<line x1="100" y1="95" x2="100" y2="68" stroke="${CG}" stroke-width=".5"/><line x1="100" y1="225" x2="100" y2="258" stroke="${CG}" stroke-width=".5"/></g>
+<g id="ccrest"><path d="M88 10 L100 2 L112 10 L109 22 L100 28 L91 22Z" fill="#2a3d5c" stroke="${CG}" stroke-width=".9"/><path d="M100 9 L103.5 15.5 L100 22 L96.5 15.5Z" fill="${CG}"/></g>
+<g id="ccrestP"><circle cx="100" cy="16" r="11" fill="#2a3d5c" stroke="${CG}" stroke-width=".9"/><path d="${star(4,7.5,2)}" transform="translate(100 16)" fill="${CG}"/></g>
+<g id="cglobe" fill="none" stroke="${CG}" stroke-width=".45" opacity=".7"><ellipse cx="100" cy="160" rx="24" ry="58"/><ellipse cx="100" cy="160" rx="44" ry="58"/><ellipse cx="100" cy="160" rx="58" ry="18"/></g>`);
+function cardFront(c){const L=c.t.length;return `<svg viewBox="0 0 200 330" aria-hidden="true"><use href="#cbase"/><use href="#cdeco"/>${c.place?'<use href="#cglobe"/><use href="#ccrestP"/>':'<use href="#ccrest"/>'}
+<text x="100" y="54" text-anchor="middle" font-family="Cormorant Garamond,Shippori Mincho,serif" font-size="15" font-weight="600" letter-spacing="2.5" fill="${CG}">${c.num}</text>
+<use href="#s-${c.sym}" x="58" y="118" width="84" height="84" style="color:#e2bd6e"/>
+<rect x="34" y="264" width="132" height="34" rx="2" fill="#1f2f4a" stroke="${CG}" stroke-width=".9"/><path d="M29 281 l5 -5 l5 5 l-5 5Z M161 281 l5 -5 l5 5 l-5 5Z" fill="${CG}"/>
+<text x="100" y="${L>3?287:288}" text-anchor="middle" font-family="Shippori Mincho,serif" font-size="${L>5?14:L>3?16:19}" font-weight="600" letter-spacing="${L>5?1:L>3?2:6}" fill="#ece4d0">${c.t}</text></svg>`}
+function cardBack(c){return `<svg viewBox="0 0 200 330" preserveAspectRatio="none" aria-hidden="true"><use href="#cbase"/></svg><div class="bkc"><p class="bh${c.t.length>4?' long':''}">${esc(c.num)} ・ ${esc(c.t)}${c.free?'＊':''}</p><ul${c.n.length>5?' class="many"':''}>${c.n.map(nm=>c.n.length>5?`<li><b>${esc(nm[0])}</b><span>${esc(nm[1])}　${esc(nm[2])}</span></li>`:`<li><b>${esc(nm[0])}</b><i>${esc(nm[1])}</i><span>${esc(nm[2])}</span></li>`).join('')}</ul></div>`}
+const crestIcon=id=>`<svg viewBox="84 0 32 32" aria-hidden="true"><use href="#${id}"/></svg>`;
+$('chips').innerHTML=[['人の名前','ccrest','盾の紋章',DECK.filter(c=>!c.place)],['土地の名前','ccrestP','円の紋章と経線',DECK.filter(c=>c.place)]].map(([h,cr,crn,arr])=>`<div class="deckh"><h2>${h}</h2><span>${crestIcon(cr)}${crn}のカード ── 押すと地図が切り替わり、裏返して名前を読めます</span></div><div class="deck">${arr.map(c=>`<button class="cd" data-id="${c.id}" aria-pressed="false" aria-label="${esc(c.t)}：${esc(c.n.map(n=>n[0]+'（'+n[1]+'）').join('、'))}"><div class="flip"><div class="face">${cardFront(c)}</div><div class="face bk">${cardBack(c)}</div></div></button>`).join('')}</div>`).join('');
+function select(c,flip=true){const same=cur===c;cur=c;document.querySelectorAll('.cd').forEach(b=>{const on=b.dataset.id===c.id;b.setAttribute('aria-pressed',on);if(!on)b.classList.remove('b');else if(flip)b.classList.add('b')});if(!same||!layer.innerHTML)render()}
+document.querySelectorAll('.cd').forEach(b=>b.onclick=()=>{stopTour();const c=byId[b.dataset.id];if(cur===c&&b.classList.contains('b')){b.classList.remove('b');return}select(c)});
+function stopTour(){clearInterval(timer);timer=null;$('tour').setAttribute('aria-pressed','false');$('tour').textContent='順にめぐる'}
+$('tour').onclick=()=>{if(timer){stopTour();return}$('tour').setAttribute('aria-pressed','true');$('tour').textContent='止める';timer=setInterval(()=>select(DECK[(DECK.indexOf(cur)+1)%DECK.length]),7000)};
+let lastW=0;const ro=new ResizeObserver(()=>{const w=map.clientWidth;if(Math.abs(w-lastW)>8){lastW=w;render()}});ro.observe(map);
+select(byId.wisdom,false);
+}
+</script>
+</body>
+</html>
