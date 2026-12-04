@@ -75,6 +75,12 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 .nav-works b{font-family:var(--serif);font-size:16px;display:block}
 @media (max-width:760px){
   .hero{padding:56px 0 40px}
+  /* スマホ：点線はサムネと説明の間ではなく、作品と作品の間に */
+  .grid{gap:0}
+  .specimen{padding:28px 0 30px;border-bottom:1px dashed rgba(36,33,28,.28)}
+  .specimen:first-child{padding-top:8px}
+  .specimen:last-child{border-bottom:0}
+  .label{margin-top:14px;padding-top:0;border-top:0}
   .about-work{grid-template-columns:1fr;gap:28px}
   .stage{height:78vh;height:78dvh}
 }
