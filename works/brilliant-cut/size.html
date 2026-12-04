@@ -3,16 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>サイズ感シミュレーション</title>
-<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<title>BRILLIANT FACET｜サイズ感シミュレーション</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Cormorant+Garamond:wght@300;400;500;600&family=Shippori+Mincho:wght@500&display=swap" rel="stylesheet">
 <style>
   :root{--ink:#2B2620;--mute:#8A7F72;--line:rgba(60,45,30,.14);--card:rgba(255,251,245,.84);--acc:#B07A3C}
   *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%;overflow:hidden;background:#EDE6DB;color:var(--ink);font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",system-ui,sans-serif}
+  html,body{height:100%;overflow:hidden;background:#EDE6DB;color:var(--ink);font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif}
   #stage{position:fixed;inset:0} canvas{display:block;width:100%;height:100%;touch-action:none}
   .mono{font-family:"JetBrains Mono",ui-monospace,monospace;letter-spacing:.04em}
   #top{position:fixed;left:20px;top:18px;pointer-events:none;max-width:calc(100vw - 360px)}
   h1{font-size:20px;font-weight:800} h1 small{display:block;font-size:10px;color:var(--mute);font-weight:500;margin-top:5px}
+  h1.brand{font-family:"Cormorant Garamond","Times New Roman",serif;font-weight:300;font-size:38px;letter-spacing:.2em;line-height:1;text-transform:uppercase}
+  h1.brand .ja{display:block;font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;font-size:12px;font-weight:500;letter-spacing:.24em;color:var(--mute);margin-top:9px;text-transform:none}
+  h1.brand small{letter-spacing:.05em;text-transform:none}
+  .chip,.btn,.seg button,.pre button,.go{font-weight:600!important;letter-spacing:.03em}
+  .ratio .v span{font-weight:600}
+  .mono{font-family:"Noto Sans JP","Hiragino Sans",system-ui,sans-serif;font-weight:400;letter-spacing:.08em;font-variant-numeric:tabular-nums}
+  .kv b,.ratio .v b{font-family:"Cormorant Garamond","Times New Roman",serif;font-weight:500;letter-spacing:.02em;font-variant-numeric:lining-nums tabular-nums}
+  .kv b{font-size:25px;line-height:1.1}
+  .kv b small{font-family:"Noto Sans JP",system-ui,sans-serif;font-size:10px;letter-spacing:.06em}
+  .ratio .v b{font-size:38px;line-height:1}
+  .ctl output{font-weight:500}
   #pick{margin-top:12px;display:flex;flex-direction:column;gap:7px;pointer-events:auto}
   #pick .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
   #pick .lb{font-size:10px;color:var(--mute);width:30px;flex:none}
@@ -46,14 +57,20 @@
   .btn.on{background:rgba(176,122,60,.18);color:var(--acc)}
   .go{font-size:12px;font-weight:800;border-radius:10px;padding:8px 12px;background:var(--acc);color:#fff;text-decoration:none;white-space:nowrap}
   @media (max-width:820px){
-    #top{max-width:none;right:12px} #pick .row{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}
-    #info{top:196px;right:10px;left:10px;width:auto;padding:9px 12px;max-height:none}
-    #info .chart,#info .note,.kv .hide-m{display:none} .kv{grid-template-columns:repeat(3,1fr)} .kv b{font-size:15px}
-    .ratio{margin-top:8px;padding-top:8px} .ratio .v b{font-size:20px}
+    #top{max-width:none;right:12px} #pick .row{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px} h1.brand{font-size:26px;letter-spacing:.16em}
+    #info{top:228px;right:10px;left:10px;width:auto;padding:9px 12px;max-height:none}
+    #info .chart,#info .note,.kv .hide-m{display:none} .kv{grid-template-columns:repeat(3,1fr)} .kv b{font-size:20px}
+    .ratio{margin-top:8px;padding-top:8px} .ratio .v b{font-size:28px}
     input[type=range]{width:auto;flex:1} #bar{width:calc(100vw - 20px);gap:7px 8px;padding:9px;bottom:10px}
     .ctl{flex-wrap:wrap;width:100%} .ctl output{min-width:50px;text-align:right} .pre{width:100%;justify-content:space-between} .pre button{flex:1}
     .go{padding:7px 9px;font-size:11px} .seg button{padding:7px 8px}
   }
+  .rowwrap{position:relative}
+  .arr{position:absolute;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:50%;border:1px solid var(--line);background:var(--card);backdrop-filter:blur(6px);color:var(--ink);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s;box-shadow:0 2px 8px rgba(60,45,30,.15);z-index:2;cursor:pointer;padding:0}
+  .arr.show{opacity:1;pointer-events:auto} .arr.l{left:-6px} .arr.r{right:-6px}
+  .rowwrap.cr .row{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}
+  .rowwrap.cl .row{-webkit-mask-image:linear-gradient(270deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(270deg,#000 calc(100% - 44px),transparent)}
+  .rowwrap.cl.cr .row{-webkit-mask-image:linear-gradient(90deg,transparent,#000 44px,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,transparent,#000 44px,#000 calc(100% - 44px),transparent)}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -63,7 +80,7 @@
 <body>
 <div id="stage"></div>
 <div id="top">
-  <h1>サイズ感シミュレーション<small class="mono">CARAT × RING SIZE · 1 UNIT = 1 MM</small></h1>
+  <h1 class="brand">Brilliant Facet<span class="ja">サイズ感シミュレーション</span><small class="mono">CARAT × RING SIZE · 1 UNIT = 1 MM</small></h1>
   <div id="pick">
     <div class="row" id="stones"><span class="lb">石</span></div>
     <div class="row" id="cuts"><span class="lb">カット</span></div>
@@ -505,6 +522,17 @@ function loop(now) { if (window.__capture) return; const raw = (now - last) / 10
 requestAnimationFrame(loop);
 window.__shot = (o) => { window.__capture = true; if (o.stone) stoneKey = o.stone; if (o.cut) cutK = o.cut; if (o.ct) { ct.value = o.ct; } if (o.gou) { rs.value = o.gou; gou = o.gou; } if (o.view) view = o.view;
   carat = +ct.value; rebuild(); frameView(false); step(0); return { ...dims, ratio: dims.Wd / (dims.Rin * 2) }; };
+/* scroll arrows for chip rows that overflow (phones) */
+document.querySelectorAll('#pick .row').forEach(row => {
+  const wrap = document.createElement('div'); wrap.className = 'rowwrap'; row.parentNode.insertBefore(wrap, row); wrap.appendChild(row);
+  const mk = d => { const b = document.createElement('button'); b.className = 'arr ' + d; b.setAttribute('aria-label', d === 'l' ? '左へ' : '右へ');
+    b.innerHTML = `<svg width="8" height="11" viewBox="0 0 10 14" aria-hidden="true"><path d="${d === 'l' ? 'M7 1L1 7l6 6' : 'M3 1l6 6-6 6'}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    b.onclick = () => row.scrollBy({ left: (d === 'l' ? -1 : 1) * row.clientWidth * 0.7, behavior: 'smooth' }); wrap.appendChild(b); return b; };
+  const L = mk('l'), R = mk('r');
+  const upd = () => { const max = row.scrollWidth - row.clientWidth, cl = row.scrollLeft > 4, cr = row.scrollLeft < max - 4;
+    L.classList.toggle('show', cl); R.classList.toggle('show', cr); wrap.classList.toggle('cl', cl); wrap.classList.toggle('cr', cr); };
+  row.addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd); setTimeout(upd, 300); upd();
+});
 window.__ready = true;
 </script>
 </body>

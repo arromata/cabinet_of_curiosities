@@ -3,19 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ブリリアントカット 光のシミュレーション</title>
-<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<title>BRILLIANT FACET｜光のシミュレーション</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Cormorant+Garamond:wght@300;400;500;600&family=Shippori+Mincho:wght@500&display=swap" rel="stylesheet">
 <style>
   :root{--ink:#EDEBF2;--mute:#8E8AA0;--line:rgba(255,255,255,.12);--card:rgba(22,22,30,.72);--acc:#9FD6FF}
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%;overflow:hidden;background:#07080C;color:var(--ink);
-    font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",system-ui,sans-serif}
+    font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif}
   #stage{position:fixed;inset:0;background:radial-gradient(90% 80% at 50% 40%,#1A1C26 0%,#0B0C12 60%,#050609 100%)}
   canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
   .mono{font-family:"JetBrains Mono",ui-monospace,monospace;letter-spacing:.05em}
   #top{position:fixed;left:22px;top:20px;right:22px;display:flex;justify-content:space-between;gap:16px;pointer-events:none}
   h1{font-size:20px;font-weight:800;letter-spacing:.02em}
   h1 small{display:block;font-size:10px;color:var(--mute);font-weight:500;margin-top:5px}
+  h1.brand{font-family:"Cormorant Garamond","Times New Roman",serif;font-weight:300;font-size:38px;letter-spacing:.2em;line-height:1;text-transform:uppercase}
+  h1.brand .ja{display:block;font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;font-size:12px;font-weight:500;letter-spacing:.24em;color:var(--mute);margin-top:9px;text-transform:none}
+  h1.brand small{letter-spacing:.05em;text-transform:none}
+  .chip,.btn,.seg button,.go,.ideal{font-weight:600!important;letter-spacing:.03em}
+  #stat .desc b{font-weight:600}
+  .mono{font-family:"Noto Sans JP","Hiragino Sans",system-ui,sans-serif;font-weight:400;letter-spacing:.08em;font-variant-numeric:tabular-nums}
+  #stat .v{font-family:"Cormorant Garamond","Times New Roman",serif;font-weight:500;font-size:42px;line-height:1;letter-spacing:.02em;margin-top:4px;font-variant-numeric:lining-nums tabular-nums}
+  .ctl output{font-weight:500}
   #stat{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;min-width:190px;backdrop-filter:blur(8px)}
   #stat .k{font-size:10px;color:var(--mute)}
   #stat .v{font-size:28px;font-weight:700;margin-top:2px}
@@ -54,7 +62,25 @@
   .chip{white-space:nowrap;flex:none;font:inherit;font-size:12px;font-weight:800;border:1px solid var(--line);background:var(--card);color:var(--mute);border-radius:999px;padding:6px 11px;cursor:pointer;display:flex;align-items:center;gap:6px;backdrop-filter:blur(6px)}
   .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)} body:not(.light) .chip.on{color:#111}
   .chip i{width:10px;height:10px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
-  @media (max-width:720px){ #pick{max-width:none} #pick .row{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px} #top{flex-direction:column} #stat{position:fixed;right:12px;bottom:215px;top:auto;min-width:120px;padding:8px 10px} #stat .k,#stat .sub,#stat .desc span{display:none} #stat .desc{margin-top:6px;padding-top:6px} #stat .desc b{font-size:11px;margin:0} #note{bottom:200px;left:12px;right:12px;max-width:none} #stat{min-width:150px} #stat .v{font-size:22px} h1{font-size:16px} }
+  @media (max-width:720px){ #pick{max-width:none} #pick .row{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px} #top{flex-direction:column} #stat{position:fixed;right:12px;bottom:215px;top:auto;min-width:120px;padding:8px 10px} #stat .k,#stat .sub,#stat .desc span{display:none} #stat .desc{margin-top:6px;padding-top:6px} #stat .desc b{font-size:11px;margin:0} #note{bottom:200px;left:12px;right:12px;max-width:none} #stat{min-width:150px} #stat .v{font-size:22px} h1{font-size:16px} h1.brand{font-size:26px;letter-spacing:.16em} }
+  .fold{display:none}
+  @media (max-width:720px){
+    #stat{position:static;margin-top:10px;width:100%;min-width:0;display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:14px;row-gap:5px;padding:9px 14px;pointer-events:auto}
+    #stat .v{grid-column:1;grid-row:1 / span 3;font-size:36px;margin:0}
+    #stat .k{display:block;grid-column:2;grid-row:1;font-size:9px;line-height:1.4}
+    #stat .bar{grid-column:2;grid-row:2;margin:0}
+    #stat .desc{grid-column:2;grid-row:3;margin:0;padding:0;border:0}
+    #stat .desc b{font-size:11px;margin:0}
+    .fold{display:block}
+    #panel.folded>:not(.fold):not(.keep){display:none}
+    #note{bottom:110px}
+  }
+  .rowwrap{position:relative}
+  .arr{position:absolute;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:50%;border:1px solid var(--line);background:var(--card);backdrop-filter:blur(6px);color:var(--ink);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s;box-shadow:0 2px 8px rgba(60,45,30,.15);z-index:2;cursor:pointer;padding:0}
+  .arr.show{opacity:1;pointer-events:auto} .arr.l{left:-6px} .arr.r{right:-6px}
+  .rowwrap.cr .row{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}
+  .rowwrap.cl .row{-webkit-mask-image:linear-gradient(270deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(270deg,#000 calc(100% - 44px),transparent)}
+  .rowwrap.cl.cr .row{-webkit-mask-image:linear-gradient(90deg,transparent,#000 44px,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,transparent,#000 44px,#000 calc(100% - 44px),transparent)}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -64,7 +90,7 @@
 <body class="light">
 <div id="stage"></div>
 <div id="top">
-  <div><h1>宝石 光のシミュレーション<small class="mono" id="sub"></small></h1>
+  <div><h1 class="brand">Brilliant Facet<span class="ja">光のシミュレーション</span><small class="mono" id="sub"></small></h1>
     <div id="pick"><div class="row" id="stones"></div><div class="row" id="cuts"></div></div></div>
   <div id="stat">
     <div class="k">光の戻り率（上から入った光が表面に戻る割合）</div>
@@ -76,7 +102,8 @@
 </div>
 <div id="note">上から入った光は、底（パビリオン）の面で<b>全反射</b>して上へ戻ってきます。これが輝きの正体です。<br>パビリオン角度を<b>深く</b>しても<b>浅く</b>しても、光が底から逃げてしまいます（赤い点）。</div>
 <div id="panel">
-  <div class="seg"><button id="mSpark" class="on">きらめき</button><button id="mRay">光の道筋</button></div>
+  <button class="btn fold" id="fold">操作パネルを開く ▴</button>
+  <div class="seg keep"><button id="mSpark" class="on">きらめき</button><button id="mRay">光の道筋</button></div>
   <div class="ctl">パビリオン角度<input id="pav" type="range" min="34" max="48" step="0.25" value="40.75"><output id="pavO" class="mono">40.75°</output><span class="ideal" id="ideal">理想値</span></div>
   <div class="ctl">虹色の強調<input id="disp" type="range" min="1" max="6" step="0.5" value="2.5"><output id="dispO" class="mono">×2.5</output></div>
   <div class="seg"><button id="thD">黒</button><button id="thL" class="on">ベージュ</button></div>
@@ -624,7 +651,10 @@ renderer.domElement.addEventListener('pointerdown', () => { camTween = null; las
 renderer.domElement.addEventListener('wheel', () => { lastTouch = performance.now(); }, { passive: true });
 
 function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h;
-  camera.fov = w / h < 0.8 ? 48 : 32; camera.updateProjectionMatrix(); }
+  camera.fov = w / h < 0.8 ? 52 : 32;
+  /* phones: draw the stone lower so the header and the light-return card stay clear of it */
+  if (w / h < 0.8) camera.setViewOffset(w, h, 0, -h * 0.13, w, h); else camera.clearViewOffset();
+  camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 
 sparkMat.uniforms.ior.value.copy(iorOf(dispK));
@@ -675,6 +705,21 @@ window.__wander = (t) => { window.__capture = true; wander(t); camera.position.c
 window.__setPav = v => { pav.value = v; pav.oninput(); };
 window.__rate = (c, st, pv) => { cutKey = c; stoneKey = st; rebuild(pv || 40.75); return document.getElementById('rate').textContent; };
 window.__set = (c, st) => { cutKey = c; stoneKey = st; sparkMat.uniforms.ior.value.copy(iorOf(dispK)); rebuild(40.75); };
+{ const fold = document.getElementById('fold'), pnl = document.getElementById('panel');
+  const setFold = f => { pnl.classList.toggle('folded', f); fold.textContent = f ? '操作パネルを開く ▴' : 'たたむ ▾'; };
+  fold.onclick = () => setFold(!pnl.classList.contains('folded'));
+  setFold(innerWidth <= 720); }
+/* scroll arrows for chip rows that overflow (phones) */
+document.querySelectorAll('#pick .row').forEach(row => {
+  const wrap = document.createElement('div'); wrap.className = 'rowwrap'; row.parentNode.insertBefore(wrap, row); wrap.appendChild(row);
+  const mk = d => { const b = document.createElement('button'); b.className = 'arr ' + d; b.setAttribute('aria-label', d === 'l' ? '左へ' : '右へ');
+    b.innerHTML = `<svg width="8" height="11" viewBox="0 0 10 14" aria-hidden="true"><path d="${d === 'l' ? 'M7 1L1 7l6 6' : 'M3 1l6 6-6 6'}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    b.onclick = () => row.scrollBy({ left: (d === 'l' ? -1 : 1) * row.clientWidth * 0.7, behavior: 'smooth' }); wrap.appendChild(b); return b; };
+  const L = mk('l'), R = mk('r');
+  const upd = () => { const max = row.scrollWidth - row.clientWidth, cl = row.scrollLeft > 4, cr = row.scrollLeft < max - 4;
+    L.classList.toggle('show', cl); R.classList.toggle('show', cr); wrap.classList.toggle('cl', cl); wrap.classList.toggle('cr', cr); };
+  row.addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd); setTimeout(upd, 300); upd();
+});
 window.__ready = true;
 </script>
 </body>

@@ -3,19 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>宝石トレー</title>
-<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<title>BRILLIANT FACET｜宝石トレー</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Cormorant+Garamond:wght@300;400;500;600&family=Shippori+Mincho:wght@500&display=swap" rel="stylesheet">
 <style>
   :root{--ink:#2B2620;--mute:#8A7F72;--line:rgba(60,45,30,.14);--card:rgba(255,251,245,.8);--acc:#B07A3C}
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%;overflow:hidden;background:#EDE6DB;color:var(--ink);
-    font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",system-ui,sans-serif}
+    font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif}
   #stage{position:fixed;inset:0}
   canvas{display:block;width:100%;height:100%;touch-action:none}
   .mono{font-family:"JetBrains Mono",ui-monospace,monospace;letter-spacing:.05em}
   #top{position:fixed;left:20px;top:18px;right:20px;pointer-events:none}
   h1{font-size:20px;font-weight:800}
   h1 small{display:block;font-size:10px;color:var(--mute);font-weight:500;margin-top:5px}
+  h1.brand{font-family:"Cormorant Garamond","Times New Roman",serif;font-weight:300;font-size:38px;letter-spacing:.2em;line-height:1;text-transform:uppercase}
+  h1.brand .ja{display:block;font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;font-size:12px;font-weight:500;letter-spacing:.24em;color:var(--mute);margin-top:9px;text-transform:none}
+  h1.brand small{letter-spacing:.05em;text-transform:none}
+  .chip,#bar button,#bar a.go,#bar .seg button{font-weight:600!important;letter-spacing:.03em}
+  .mono{font-family:"Noto Sans JP","Hiragino Sans",system-ui,sans-serif;font-weight:400;letter-spacing:.08em;font-variant-numeric:tabular-nums}
+  #cnt{font-family:"Cormorant Garamond","Times New Roman",serif;font-size:17px;font-weight:500;color:var(--ink);letter-spacing:.02em;font-variant-numeric:lining-nums}
   #pick{margin-top:12px;display:flex;flex-direction:column;gap:7px;pointer-events:auto;max-width:640px}
   #pick .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
   #pick .lb{font-size:10px;color:var(--mute);width:34px;flex:none}
@@ -37,7 +43,13 @@
   #cnt{font-size:11px;color:var(--mute);padding:0 6px;white-space:nowrap}
   #hint{position:fixed;right:20px;top:20px;font-size:11px;color:var(--mute);text-align:right;line-height:1.7;pointer-events:none}
   #toast{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 16px;font-size:13px;opacity:0;transition:opacity .4s;pointer-events:none}
-  @media (max-width:720px){ #hint{display:none} #pick .row{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px} h1{font-size:17px} }
+  @media (max-width:720px){ #hint{display:none} #pick .row{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px} h1{font-size:17px} h1.brand{font-size:26px;letter-spacing:.16em} }
+  .rowwrap{position:relative}
+  .arr{position:absolute;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:50%;border:1px solid var(--line);background:var(--card);backdrop-filter:blur(6px);color:var(--ink);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s;box-shadow:0 2px 8px rgba(60,45,30,.15);z-index:2;cursor:pointer;padding:0}
+  .arr.show{opacity:1;pointer-events:auto} .arr.l{left:-6px} .arr.r{right:-6px}
+  .rowwrap.cr .row{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}
+  .rowwrap.cl .row{-webkit-mask-image:linear-gradient(270deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(270deg,#000 calc(100% - 44px),transparent)}
+  .rowwrap.cl.cr .row{-webkit-mask-image:linear-gradient(90deg,transparent,#000 44px,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,transparent,#000 44px,#000 calc(100% - 44px),transparent)}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -48,7 +60,7 @@
 <body>
 <div id="stage"></div>
 <div id="top">
-  <h1>宝石トレー<small class="mono">GEM TRAY · REAL-TIME REFRACTION + PHYSICS</small></h1>
+  <h1 class="brand">Brilliant Facet<span class="ja">宝石トレー</span><small class="mono">GEM TRAY · REAL-TIME REFRACTION + PHYSICS</small></h1>
   <div id="pick"><div class="row" id="stones"><span class="lb">石</span></div><div class="row" id="cuts"><span class="lb">カット</span></div></div>
 </div>
 <div id="hint">宝石をタップ → はじく<br>トレーをタップ → まわりが跳ねる<br>ドラッグで視点を回す</div>
@@ -576,6 +588,17 @@ window.__phys = (n) => { window.__capture = true; const t = performance.now(); f
 window.__caus = () => { const t = performance.now(); updateCaustics(); return performance.now() - t; };
 window.__sim = (secs) => { window.__capture = true; for (let i = 0; i < secs * 60; i++) world.step(1 / 60); step(1 / 60); return gems.filter(g => g.body.sleepState === CANNON.Body.SLEEPING).length; };
 window.__wander = (t) => { window.__capture = true; wander(t); camera.position.copy(wPos); controls.target.copy(wTgt); step(1 / 60); return true; };
+/* scroll arrows for chip rows that overflow (phones) */
+document.querySelectorAll('#pick .row').forEach(row => {
+  const wrap = document.createElement('div'); wrap.className = 'rowwrap'; row.parentNode.insertBefore(wrap, row); wrap.appendChild(row);
+  const mk = d => { const b = document.createElement('button'); b.className = 'arr ' + d; b.setAttribute('aria-label', d === 'l' ? '左へ' : '右へ');
+    b.innerHTML = `<svg width="8" height="11" viewBox="0 0 10 14" aria-hidden="true"><path d="${d === 'l' ? 'M7 1L1 7l6 6' : 'M3 1l6 6-6 6'}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    b.onclick = () => row.scrollBy({ left: (d === 'l' ? -1 : 1) * row.clientWidth * 0.7, behavior: 'smooth' }); wrap.appendChild(b); return b; };
+  const L = mk('l'), R = mk('r');
+  const upd = () => { const max = row.scrollWidth - row.clientWidth, cl = row.scrollLeft > 4, cr = row.scrollLeft < max - 4;
+    L.classList.toggle('show', cl); R.classList.toggle('show', cr); wrap.classList.toggle('cl', cl); wrap.classList.toggle('cr', cr); };
+  row.addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd); setTimeout(upd, 300); upd();
+});
 window.__ready = true;
 </script>
 </body>
